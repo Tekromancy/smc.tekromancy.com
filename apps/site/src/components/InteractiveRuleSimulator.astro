@@ -1,0 +1,493 @@
+---
+// InteractiveRuleSimulator.astro
+// Live on-device rule evaluation simulator showcasing the 4-step hierarchy
+---
+
+<div id="rule-simulator" class="p-6 md:p-8 rounded-2xl border shadow-xl transition-all" style="background-color: var(--color-surface); border-color: var(--color-border-strong);">
+  <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 mb-6 border-b" style="border-color: var(--color-border);">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/40">
+          Live Interactive Simulator
+        </span>
+        <span class="text-xs text-green-400 font-semibold flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
+          Pure Logic Engine
+        </span>
+      </div>
+      <h3 class="text-xl md:text-2xl font-black" style="color: var(--color-text-primary);">
+        Rule Hierarchy Simulator
+      </h3>
+      <p class="text-sm mt-1" style="color: var(--color-text-secondary);">
+        Simulate how Android Telecom tests incoming calls through your configured schedules, overrides, and snooze timers.
+      </p>
+    </div>
+
+    <!-- Quick Presets -->
+    <div class="mt-4 md:mt-0 flex flex-wrap gap-2">
+      <button type="button" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg border border-purple-500/30 hover:bg-purple-600/20 text-purple-300 transition-colors" data-preset="family-night">
+        🌙 Family at 2 AM
+      </button>
+      <button type="button" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg border border-purple-500/30 hover:bg-purple-600/20 text-purple-300 transition-colors" data-preset="snooze-active">
+        ⏱️ Quick Snooze
+      </button>
+      <button type="button" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg border border-purple-500/30 hover:bg-purple-600/20 text-purple-300 transition-colors" data-preset="robocall-800">
+        🛡️ Robocall 1-800*
+      </button>
+      <button type="button" class="preset-btn px-3 py-1.5 text-xs font-semibold rounded-lg border border-purple-500/30 hover:bg-purple-600/20 text-purple-300 transition-colors" data-preset="emergency-repeat">
+        🚨 Emergency 2nd Call
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Controls Column (Left) -->
+    <div class="lg:col-span-7 space-y-6">
+      <!-- 1. Caller Identity -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">
+          1. Caller Identity & Number
+        </label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+          <label class="caller-radio flex flex-col p-3 rounded-xl border cursor-pointer transition-all" style="border-color: var(--color-border); background-color: var(--color-surface-elevated);">
+            <input type="radio" name="caller" value="family" class="sr-only" checked />
+            <span class="text-xs font-bold text-white">Family (VIP)</span>
+            <span class="text-[10px] text-purple-300">Priority Group</span>
+          </label>
+          <label class="caller-radio flex flex-col p-3 rounded-xl border cursor-pointer transition-all" style="border-color: var(--color-border); background-color: var(--color-surface-elevated);">
+            <input type="radio" name="caller" value="work" class="sr-only" />
+            <span class="text-xs font-bold text-white">Work Boss</span>
+            <span class="text-[10px] text-purple-300">Custom Group</span>
+          </label>
+          <label class="caller-radio flex flex-col p-3 rounded-xl border cursor-pointer transition-all" style="border-color: var(--color-border); background-color: var(--color-surface-elevated);">
+            <input type="radio" name="caller" value="robocall" class="sr-only" />
+            <span class="text-xs font-bold text-white">1-800 Robocall</span>
+            <span class="text-[10px] text-purple-300">Wildcard Rule</span>
+          </label>
+          <label class="caller-radio flex flex-col p-3 rounded-xl border cursor-pointer transition-all" style="border-color: var(--color-border); background-color: var(--color-surface-elevated);">
+            <input type="radio" name="caller" value="unknown" class="sr-only" />
+            <span class="text-xs font-bold text-white">Unknown Caller</span>
+            <span class="text-[10px] text-purple-300">Unlisted</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 2. Time & Day of Week -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-bold uppercase tracking-wider" style="color: var(--color-text-secondary);">
+            2. Simulation Time of Day: <span id="time-display" class="text-purple-300 font-mono text-sm">14:30 (2:30 PM)</span>
+          </label>
+          <span class="text-[11px] text-purple-400 font-medium">Night Schedule: 22:00 - 07:00</span>
+        </div>
+        <input
+          id="time-slider"
+          type="range"
+          min="0"
+          max="1439"
+          value="870"
+          class="w-full accent-purple-500 cursor-pointer"
+        />
+        <div class="flex justify-between text-[10px] font-mono text-gray-400 mt-1">
+          <span>00:00 (Midnight)</span>
+          <span>06:00</span>
+          <span>12:00 (Noon)</span>
+          <span>18:00</span>
+          <span>23:59</span>
+        </div>
+      </div>
+
+      <!-- 3. Engine Toggles & Modifiers -->
+      <div class="space-y-3">
+        <label class="block text-xs font-bold uppercase tracking-wider" style="color: var(--color-text-secondary);">
+          3. Environmental State & Toggles
+        </label>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Full Operational Silent Mode -->
+          <label class="flex items-center justify-between p-3 rounded-xl border cursor-pointer" style="border-color: var(--color-border); background-color: var(--color-surface-elevated);">
+            <div>
+              <div class="text-xs font-bold text-white">Full Silent Mode</div>
+              <div class="text-[10px] text-gray-400">Silences all unlisted 24/7</div>
+            </div>
+            <input type="checkbox" id="toggle-full-silent" class="w-4 h-4 accent-purple-600 rounded" checked />
+          </label>
+
+          <!-- Quick Snooze -->
+          <label class="flex items-center justify-between p-3 rounded-xl border cursor-pointer" style="border-color: var(--color-border); background-color: var(--color-surface-elevated);">
+            <div>
+              <div class="text-xs font-bold text-white">Quick Snooze Timer</div>
+              <div class="text-[10px] text-purple-300">Quiet for next 1 Hour</div>
+            </div>
+            <input type="checkbox" id="toggle-snooze" class="w-4 h-4 accent-purple-600 rounded" />
+          </label>
+
+          <!-- Emergency Repeat Caller -->
+          <label class="flex items-center justify-between p-3 rounded-xl border cursor-pointer" style="border-color: var(--color-border); background-color: var(--color-surface-elevated);">
+            <div>
+              <div class="text-xs font-bold text-white">2nd Call within 5 Min</div>
+              <div class="text-[10px] text-amber-300">Emergency Breakthrough</div>
+            </div>
+            <input type="checkbox" id="toggle-emergency" class="w-4 h-4 accent-purple-600 rounded" />
+          </label>
+
+          <!-- Holiday Exception Date -->
+          <label class="flex items-center justify-between p-3 rounded-xl border cursor-pointer" style="border-color: var(--color-border); background-color: var(--color-surface-elevated);">
+            <div>
+              <div class="text-xs font-bold text-white">Holiday / Calendar Exception</div>
+              <div class="text-[10px] text-pink-300">Overrides regular schedule</div>
+            </div>
+            <input type="checkbox" id="toggle-holiday" class="w-4 h-4 accent-purple-600 rounded" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Evaluation Result Card (Right) -->
+    <div class="lg:col-span-5 flex flex-col justify-between p-6 rounded-2xl border" style="background-color: var(--color-surface-elevated); border-color: var(--color-border-strong);">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-300">
+            Screening Verdict
+          </span>
+          <span id="verdict-time-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-purple-900/60 text-purple-200 border border-purple-500/30">
+            14:30
+          </span>
+        </div>
+
+        <!-- Big Call Mode Card -->
+        <div id="verdict-mode-card" class="p-6 rounded-xl border text-center transition-all">
+          <div id="verdict-icon" class="text-4xl mb-2">🔔</div>
+          <div id="verdict-title" class="text-2xl font-black tracking-tight text-white mb-1">
+            RING & VIBRATE
+          </div>
+          <div id="verdict-telecom-action" class="text-xs font-mono text-green-300">
+            Telecom: respondToCall(silence = false)
+          </div>
+        </div>
+
+        <!-- Precedence Reason & Step -->
+        <div class="mt-4 p-4 rounded-xl border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+              Resolution Source
+            </span>
+            <span id="verdict-source-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-900/40 text-green-300 border border-green-500/30">
+              PRIORITY GROUP
+            </span>
+          </div>
+          <p id="verdict-explanation" class="text-xs leading-relaxed" style="color: var(--color-text-secondary);">
+            Family is marked as a Priority Group. Incoming call is allowed to Ring & Vibrate even when Full Operational Silent Mode is active.
+          </p>
+        </div>
+
+        <!-- Waveform Haptic Preview -->
+        <div class="mt-4 p-4 rounded-xl border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+              Haptic Vibration Signature
+            </span>
+            <div class="flex items-center gap-2">
+              <span id="verdict-vibration-name" class="text-[10px] font-mono text-purple-300 font-bold">
+                HEARTBEAT
+              </span>
+              <button
+                id="btn-feel-haptic"
+                type="button"
+                class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-600 hover:bg-purple-500 text-white transition flex items-center gap-1 shadow-sm active:scale-95"
+                title="Feel this vibration pattern on your mobile device motor via HTML5 Web Vibration API"
+              >
+                <span>📳 Feel Pulse</span>
+              </button>
+            </div>
+          </div>
+          <div class="h-8 flex items-center justify-center gap-1.5 bg-black/40 rounded-lg p-2 overflow-hidden">
+            <div class="vibe-bar w-1.5 h-6 bg-purple-500 rounded-full animate-pulse"></div>
+            <div class="vibe-bar w-1.5 h-3 bg-purple-500 rounded-full animate-pulse delay-75"></div>
+            <div class="vibe-bar w-1.5 h-7 bg-purple-500 rounded-full animate-pulse delay-100"></div>
+            <div class="vibe-bar w-1.5 h-4 bg-purple-500 rounded-full animate-pulse delay-150"></div>
+            <div class="vibe-bar w-1.5 h-6 bg-purple-500 rounded-full animate-pulse delay-200"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t flex items-center justify-between text-[11px]" style="border-color: var(--color-border); color: var(--color-text-muted);">
+        <span class="flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+          Telecom Service Hard Timeout &lt; 2000ms
+        </span>
+        <span class="font-mono text-purple-300">Zero Network Calls</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function() {
+    function initSimulator() {
+      const timeSlider = document.getElementById('time-slider');
+      const timeDisplay = document.getElementById('time-display');
+      const toggleFullSilent = document.getElementById('toggle-full-silent');
+      const toggleSnooze = document.getElementById('toggle-snooze');
+      const toggleEmergency = document.getElementById('toggle-emergency');
+      const toggleHoliday = document.getElementById('toggle-holiday');
+
+      const verdictModeCard = document.getElementById('verdict-mode-card');
+      const verdictIcon = document.getElementById('verdict-icon');
+      const verdictTitle = document.getElementById('verdict-title');
+      const verdictTelecomAction = document.getElementById('verdict-telecom-action');
+      const verdictSourceBadge = document.getElementById('verdict-source-badge');
+      const verdictExplanation = document.getElementById('verdict-explanation');
+      const verdictTimeBadge = document.getElementById('verdict-time-badge');
+      const verdictVibrationName = document.getElementById('verdict-vibration-name');
+
+      if (!timeSlider) return;
+
+      function getSelectedCaller() {
+        const checked = document.querySelector('input[name="caller"]:checked');
+        return checked ? checked.value : 'family';
+      }
+
+      function formatTime(minutes) {
+        const hrs = Math.floor(minutes / 60);
+        const mins = minutes % 60;
+        const hh = hrs.toString().padStart(2, '0');
+        const mm = mins.toString().padStart(2, '0');
+        const period = hrs >= 12 ? 'PM' : 'AM';
+        const displayHr = (hrs % 12 === 0) ? 12 : hrs % 12;
+        return `${hh}:${mm} (${displayHr}:${mm} ${period})`;
+      }
+
+      function evaluate() {
+        const minutes = parseInt(timeSlider.value, 10);
+        const caller = getSelectedCaller();
+        const fullSilent = toggleFullSilent.checked;
+        const snooze = toggleSnooze.checked;
+        const emergency = toggleEmergency.checked;
+        const holiday = toggleHoliday.checked;
+
+        timeDisplay.textContent = formatTime(minutes);
+        verdictTimeBadge.textContent = `${Math.floor(minutes / 60).toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}`;
+
+        // Overnight night schedule: 22:00 (1320) to 07:00 (420)
+        const isNightTime = (minutes >= 1320 || minutes < 420);
+
+        let mode = 'RING_AND_VIBRATE';
+        let icon = '🔔';
+        let telecom = 'respondToCall(silence = false)';
+        let source = 'DEFAULT';
+        let sourceBadge = 'bg-blue-900/40 text-blue-300 border-blue-500/30';
+        let explanation = '';
+        let vibration = 'STANDARD';
+        let cardBg = 'bg-green-950/40 border-green-500/50';
+
+        // 1. Emergency breakthrough
+        if (emergency) {
+          mode = 'RING_AND_VIBRATE';
+          icon = '🚨';
+          source = 'EMERGENCY_REPEAT_CALLER';
+          sourceBadge = 'bg-red-900/40 text-red-300 border-red-500/30';
+          cardBg = 'bg-red-950/40 border-red-500/60';
+          telecom = 'respondToCall(silence = false)';
+          vibration = 'URGENT_ALARM';
+          explanation = 'Emergency breakthrough triggered: this is the 2nd incoming call within 5 minutes from the same caller. Mute and schedules were automatically bypassed.';
+        }
+        // 2. Quick Snooze active
+        else if (snooze) {
+          mode = 'SILENT';
+          icon = '⏱️';
+          source = 'TEMPORARY_SNOOZE';
+          sourceBadge = 'bg-purple-900/40 text-purple-300 border-purple-500/30';
+          cardBg = 'bg-purple-950/40 border-purple-500/60';
+          telecom = 'respondToCall(silence = true)';
+          vibration = 'SUBTLE_CLICK';
+          explanation = 'Quick Snooze is currently active. All incoming calls are silenced for the duration of the snooze timer.';
+        }
+        // 3. Calendar Exception / Holiday
+        else if (holiday) {
+          mode = 'SILENT';
+          icon = '📅';
+          source = 'CALENDAR_EXCEPTION';
+          sourceBadge = 'bg-pink-900/40 text-pink-300 border-pink-500/30';
+          cardBg = 'bg-pink-950/40 border-pink-500/60';
+          telecom = 'respondToCall(silence = true)';
+          vibration = 'SUBTLE_CLICK';
+          explanation = 'Calendar Exception Date is active (Holiday/Vacation Rule). Normal recurring schedules are overridden with All-Day Silent.';
+        }
+        // 4. Wildcard Robocall rule
+        else if (caller === 'robocall') {
+          mode = 'BLOCK';
+          icon = '🛑';
+          source = 'WILDCARD_PATTERN';
+          sourceBadge = 'bg-red-900/40 text-red-300 border-red-500/30';
+          cardBg = 'bg-red-950/40 border-red-500/60';
+          telecom = 'respondToCall(disallow = true, reject = true, skipNotification = true)';
+          vibration = 'NONE';
+          explanation = 'Matched wildcard area code pattern "+1 (800)*". CallScreeningService dropped and blocked call immediately without ringing the device.';
+        }
+        // 5. Work Boss during Night
+        else if (caller === 'work') {
+          if (isNightTime) {
+            mode = 'SILENT';
+            icon = '🌙';
+            source = 'GROUP_SCHEDULE';
+            sourceBadge = 'bg-indigo-900/40 text-indigo-300 border-indigo-500/30';
+            cardBg = 'bg-indigo-950/40 border-indigo-500/60';
+            telecom = 'respondToCall(silence = true)';
+            vibration = 'RAPID_PULSE';
+            explanation = 'Work Group has an active schedule window (22:00 - 07:00). Calls during this window are silenced.';
+          } else {
+            mode = 'VIBRATE_ONLY';
+            icon = '📳';
+            source = 'GROUP_DEFAULT';
+            sourceBadge = 'bg-amber-900/40 text-amber-300 border-amber-500/30';
+            cardBg = 'bg-amber-950/40 border-amber-500/60';
+            telecom = 'respondToCall(silence = true) + triggerVibrate()';
+            vibration = 'RAPID_PULSE';
+            explanation = 'Work Group default mode is Vibrate Only during daytime working hours.';
+          }
+        }
+        // 6. Family (VIP Priority)
+        else if (caller === 'family') {
+          vibration = 'HEARTBEAT';
+          if (isNightTime) {
+            mode = 'VIBRATE_ONLY';
+            icon = '📳';
+            source = 'INDIVIDUAL_SCHEDULE';
+            sourceBadge = 'bg-amber-900/40 text-amber-300 border-amber-500/30';
+            cardBg = 'bg-amber-950/40 border-amber-500/60';
+            telecom = 'respondToCall(silence = true) + triggerVibrate()';
+            explanation = 'VIP Family contact has an overnight vibration schedule (22:00 - 07:00) using Heartbeat haptics.';
+          } else {
+            mode = 'RING_AND_VIBRATE';
+            icon = '🔔';
+            source = 'PRIORITY_GROUP';
+            sourceBadge = 'bg-green-900/40 text-green-300 border-green-500/30';
+            cardBg = 'bg-green-950/40 border-green-500/60';
+            telecom = 'respondToCall(silence = false)';
+            explanation = 'Family is marked as a Priority Group. Incoming call is allowed to Ring & Vibrate even when Full Silent Mode is active.';
+          }
+        }
+        // 7. Unknown / Unlisted Caller
+        else {
+          if (fullSilent) {
+            mode = 'SILENT';
+            icon = '🔕';
+            source = 'FULL_SILENT_UNLISTED';
+            sourceBadge = 'bg-purple-900/40 text-purple-300 border-purple-500/30';
+            cardBg = 'bg-purple-950/40 border-purple-500/60';
+            telecom = 'respondToCall(silence = true)';
+            vibration = 'NONE';
+            explanation = 'Full Operational Silent Mode is active. Unlisted or unknown callers are completely silenced 24/7.';
+          } else {
+            mode = 'RING_AND_VIBRATE';
+            icon = '🔔';
+            source = 'GLOBAL_FALLBACK';
+            sourceBadge = 'bg-blue-900/40 text-blue-300 border-blue-500/30';
+            cardBg = 'bg-blue-950/40 border-blue-500/60';
+            telecom = 'respondToCall(silence = false)';
+            vibration = 'STANDARD';
+            explanation = 'Full Silent Mode is OFF. Unknown numbers fallback to Ring & Vibrate.';
+          }
+        }
+
+        // Render to UI
+        verdictIcon.textContent = icon;
+        verdictTitle.textContent = mode.replace(/_/g, ' ');
+        verdictTelecomAction.textContent = `Telecom: ${telecom}`;
+        verdictSourceBadge.textContent = source.replace(/_/g, ' ');
+        verdictSourceBadge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full border ${sourceBadge}`;
+        verdictExplanation.textContent = explanation;
+        verdictVibrationName.textContent = vibration;
+        verdictModeCard.className = `p-6 rounded-xl border text-center transition-all ${cardBg}`;
+      }
+
+      // Wire inputs
+      timeSlider.addEventListener('input', evaluate);
+      toggleFullSilent.addEventListener('change', evaluate);
+      toggleSnooze.addEventListener('change', evaluate);
+      toggleEmergency.addEventListener('change', evaluate);
+      toggleHoliday.addEventListener('change', evaluate);
+
+      document.querySelectorAll('input[name="caller"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          document.querySelectorAll('.caller-radio').forEach(el => {
+            el.style.borderColor = 'var(--color-border)';
+          });
+          radio.closest('.caller-radio').style.borderColor = 'var(--color-border-strong)';
+          evaluate();
+        });
+      });
+
+      // Preset buttons
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = btn.getAttribute('data-preset');
+          if (preset === 'family-night') {
+            timeSlider.value = 120; // 02:00 AM
+            document.querySelector('input[name="caller"][value="family"]').checked = true;
+            toggleFullSilent.checked = true;
+            toggleSnooze.checked = false;
+            toggleEmergency.checked = false;
+            toggleHoliday.checked = false;
+          } else if (preset === 'snooze-active') {
+            timeSlider.value = 840; // 14:00
+            toggleSnooze.checked = true;
+            toggleEmergency.checked = false;
+          } else if (preset === 'robocall-800') {
+            document.querySelector('input[name="caller"][value="robocall"]').checked = true;
+            toggleSnooze.checked = false;
+            toggleEmergency.checked = false;
+          } else if (preset === 'emergency-repeat') {
+            toggleEmergency.checked = true;
+            toggleSnooze.checked = false;
+          }
+          evaluate();
+        });
+      });
+
+      // Haptic Preview
+      const btnFeelHaptic = document.getElementById('btn-feel-haptic');
+      if (btnFeelHaptic) {
+        btnFeelHaptic.addEventListener('click', () => {
+          const currentPatternName = verdictVibrationName ? verdictVibrationName.textContent.trim() : 'STANDARD';
+          const patterns = {
+            'STANDARD': [0, 500, 250, 500],
+            'HEARTBEAT': [0, 150, 100, 150, 400],
+            'RAPID_PULSE': [0, 80, 50, 80, 50, 80],
+            'URGENT_ALARM': [0, 250, 100, 250, 100, 250, 100, 250],
+            'SUBTLE_CLICK': [0, 40],
+            'NONE': []
+          };
+          const pattern = patterns[currentPatternName] || [0, 200];
+          if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+            if (pattern.length === 0) {
+              navigator.vibrate(0);
+            } else {
+              navigator.vibrate(pattern);
+            }
+          } else {
+            console.info(`[SMC Haptic] Pattern ${currentPatternName}: Web Vibration API not supported on this device/browser context.`);
+          }
+          const vibeBars = document.querySelectorAll('.vibe-bar');
+          vibeBars.forEach(bar => {
+            bar.classList.remove('bg-purple-500');
+            bar.classList.add('bg-pink-400');
+            setTimeout(() => {
+              bar.classList.remove('bg-pink-400');
+              bar.classList.add('bg-purple-500');
+            }, 600);
+          });
+        });
+      }
+
+      evaluate();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSimulator);
+    } else {
+      initSimulator();
+    }
+  })();
+</script>

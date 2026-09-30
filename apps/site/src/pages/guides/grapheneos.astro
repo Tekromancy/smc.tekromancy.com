@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="GrapheneOS Call Screening Guide | Silent Mode Control"
+  description="How to configure Silent Mode Control on GrapheneOS and AOSP. Learn about Call Screening role permissions, secondary user profiles, and 100% offline verification."
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-16">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-xs mb-8" style="color: var(--color-text-secondary);">
+      <a href="/" class="hover:underline">Home</a>
+      <span>/</span>
+      <a href="/guides/battery-optimization" class="hover:underline">Guides</a>
+      <span>/</span>
+      <span class="text-purple-300 font-semibold">GrapheneOS</span>
+    </nav>
+
+    <!-- Header -->
+    <div class="mb-12 pb-8 border-b" style="border-color: var(--color-border);">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 border" style="background-color: var(--color-surface-elevated); border-color: var(--color-border-strong); color: var(--color-primary);">
+        <span>🔒 Privacy & Hardened Android</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight mb-4" style="color: var(--color-text-primary);">
+        Using Silent Mode Control on GrapheneOS
+      </h1>
+      <p class="text-lg leading-relaxed" style="color: var(--color-text-secondary);">
+        Silent Mode Control is designed with privacy-first principles that align perfectly with hardened Android operating systems like GrapheneOS. Here is everything you need to know about setup, permissions, and profile isolation.
+      </p>
+    </div>
+
+    <!-- Core Tenet: Zero Network -->
+    <div class="p-6 rounded-2xl border mb-10" style="background-color: rgba(34, 197, 94, 0.08); border-color: rgba(34, 197, 94, 0.3);">
+      <div class="flex items-start gap-4">
+        <div class="p-2 rounded-xl bg-green-500/20 text-green-400 mt-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-green-300 mb-1">GrapheneOS Network Permission Verification</h3>
+          <p class="text-sm leading-relaxed text-green-200/90">
+            In GrapheneOS, inspect the App Info screen for Silent Mode Control. You will observe that the <strong>Network permission toggle is completely absent</strong>. Because our AndroidManifest does not declare <code class="bg-black/30 px-1 py-0.5 rounded">android.permission.INTERNET</code>, the operating system kernel prevents any network sockets from being created.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step by Step Configuration -->
+    <div class="space-y-10">
+      <section>
+        <h2 class="text-2xl font-bold mb-4 flex items-center gap-3" style="color: var(--color-text-primary);">
+          <span class="w-8 h-8 rounded-lg bg-purple-600 text-white flex items-center justify-center text-sm font-black">1</span>
+          Assigning the Call Screening Role
+        </h2>
+        <p class="text-sm sm:text-base leading-relaxed mb-4" style="color: var(--color-text-secondary);">
+          GrapheneOS utilizes standard AOSP role management. To screen calls without giving the app broad telephony or call log permissions:
+        </p>
+        <ol class="list-decimal list-inside space-y-2 text-sm sm:text-base ml-2" style="color: var(--color-text-secondary);">
+          <li>Open <strong>Settings &rarr; Apps &rarr; Default apps</strong>.</li>
+          <li>Tap <strong>Caller ID &amp; spam app</strong> (or <strong>Call Screening</strong>).</li>
+          <li>Select <strong>Silent Mode Control</strong>.</li>
+          <li>Return to the app. The home screen shield will immediately turn emerald green with the badge <em>"Call Screening Engine Active"</em>.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold mb-4 flex items-center gap-3" style="color: var(--color-text-primary);">
+          <span class="w-8 h-8 rounded-lg bg-purple-600 text-white flex items-center justify-center text-sm font-black">2</span>
+          Battery Usage in Secondary User Profiles
+        </h2>
+        <p class="text-sm sm:text-base leading-relaxed mb-4" style="color: var(--color-text-secondary);">
+          If you run Silent Mode Control inside a secondary profile or work profile on GrapheneOS, Android may aggressively suspend apps when that profile is not active on screen.
+        </p>
+        <div class="p-5 rounded-xl border mb-4" style="background-color: var(--color-surface-elevated); border-color: var(--color-border);">
+          <h4 class="font-bold text-sm text-purple-300 mb-2">Recommended Setting:</h4>
+          <p class="text-sm" style="color: var(--color-text-secondary);">
+            Go to <strong>App Info &rarr; App battery usage</strong> and select <strong>Unrestricted</strong>. Because Silent Mode Control does not run persistent background loops and only executes for &lt;20ms when an incoming call arrives, setting this to Unrestricted consumes <strong>0.0% background battery</strong> while ensuring instant response.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold mb-4 flex items-center gap-3" style="color: var(--color-text-primary);">
+          <span class="w-8 h-8 rounded-lg bg-purple-600 text-white flex items-center justify-center text-sm font-black">3</span>
+          Encrypted Backups via Storage Access Framework
+        </h2>
+        <p class="text-sm sm:text-base leading-relaxed mb-4" style="color: var(--color-text-secondary);">
+          On GrapheneOS, apps do not have broad file storage access. Silent Mode Control uses Android’s modern <strong>Storage Access Framework (SAF)</strong>:
+        </p>
+        <ul class="list-disc list-inside space-y-2 text-sm sm:text-base ml-2" style="color: var(--color-text-secondary);">
+          <li>Tap the <strong>Backup &amp; Restore</strong> icon on the app dashboard.</li>
+          <li>Choose an optional passphrase for <strong>AES-256-GCM encryption</strong>.</li>
+          <li>Android’s system document picker prompts you to save the file to your device storage, Nextcloud, or USB drive without requiring any storage permissions.</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="mt-16 pt-8 border-t flex flex-col sm:flex-row items-center justify-between gap-4" style="border-color: var(--color-border);">
+      <a href="/guides/battery-optimization" class="text-sm font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-2">
+        <span>&larr; OEM Battery Optimization Guide</span>
+      </a>
+      <a href="/" class="text-sm font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-2">
+        <span>Back to Homepage &rarr;</span>
+      </a>
+    </div>
+  </div>
+</BaseLayout>

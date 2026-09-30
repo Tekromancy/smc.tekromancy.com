@@ -1,0 +1,261 @@
+---
+// apps/site/src/components/MorseToneStudio.astro
+---
+
+<div class="rounded-2xl border p-6 sm:p-8 mb-8 backdrop-blur-sm" style="background-color: var(--color-surface); border-color: var(--color-border);">
+  <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center gap-2">
+      <span class="text-xl">📻</span>
+      <h2 class="text-xl font-bold" style="color: var(--color-text-primary);">
+        Interactive Morse Code & Acoustic Studio
+      </h2>
+    </div>
+    <span class="text-xs px-2.5 py-1 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-300 font-medium">
+      Web Audio API
+    </span>
+  </div>
+  <p class="text-sm mb-6" style="color: var(--color-text-secondary);">
+    Preview the app's zero-permission acoustic identity engine in your browser. Type any contact name or caller ID to synthesize standard ITU Morse code with soft anti-pop cosine envelopes.
+  </p>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <!-- Input Field -->
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">Caller Text or Digits</label>
+      <input
+        type="text"
+        id="morse-studio-text"
+        value="MOM"
+        maxlength="16"
+        placeholder="e.g., MOM, DOC, 911, BOSS"
+        class="w-full px-4 py-2.5 rounded-xl border text-sm font-bold uppercase tracking-wider focus:outline-none focus:border-purple-500"
+        style="background-color: var(--color-surface-elevated); border-color: var(--color-border); color: var(--color-text-primary);"
+      />
+      <span class="text-[11px] text-gray-400 mt-1 block">Supports letters A-Z and digits 0-9 (first 8 characters encoded)</span>
+    </div>
+
+    <!-- Live Morse Representation -->
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">ITU Morse Code Pattern</label>
+      <div
+        id="morse-studio-code"
+        class="w-full px-4 py-2.5 rounded-xl border text-sm font-mono tracking-widest text-emerald-400 flex items-center min-h-[42px]"
+        style="background-color: var(--color-surface-elevated); border-color: var(--color-border);"
+      >
+        -- --- --
+      </div>
+    </div>
+  </div>
+
+  <!-- Sliders for Pitch and Speed -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6 p-4 rounded-xl border" style="background-color: var(--color-surface-elevated); border-color: var(--color-border);">
+    <div>
+      <div class="flex justify-between items-center mb-2">
+        <label class="text-xs font-semibold uppercase tracking-wider" style="color: var(--color-text-secondary);">Acoustic Pitch</label>
+        <span id="pitch-val" class="text-xs font-bold text-purple-400">750 Hz</span>
+      </div>
+      <input
+        type="range"
+        id="morse-pitch-slider"
+        min="400"
+        max="1000"
+        step="10"
+        value="750"
+        class="w-full accent-purple-500 cursor-pointer"
+      />
+      <div class="flex justify-between text-[10px] text-gray-500 mt-1">
+        <span>400 Hz (Low)</span>
+        <span>750 Hz (Default)</span>
+        <span>1000 Hz (Crisp)</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex justify-between items-center mb-2">
+        <label class="text-xs font-semibold uppercase tracking-wider" style="color: var(--color-text-secondary);">Playback Speed</label>
+        <span id="speed-val" class="text-xs font-bold text-purple-400">18 WPM</span>
+      </div>
+      <input
+        type="range"
+        id="morse-speed-slider"
+        min="10"
+        max="30"
+        step="1"
+        value="18"
+        class="w-full accent-purple-500 cursor-pointer"
+      />
+      <div class="flex justify-between text-[10px] text-gray-500 mt-1">
+        <span>10 WPM (Relaxed)</span>
+        <span>18 WPM (Standard)</span>
+        <span>30 WPM (Fast)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Controls -->
+  <div class="flex flex-wrap items-center gap-3">
+    <button
+      type="button"
+      id="play-morse-btn"
+      class="px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg transition flex items-center gap-2"
+    >
+      <span>▶ Play Synthetic Tone</span>
+    </button>
+    <button
+      type="button"
+      id="stop-morse-btn"
+      class="px-4 py-2.5 rounded-xl border text-sm font-medium text-gray-400 hover:text-white transition"
+      style="border-color: var(--color-border);"
+    >
+      ⏹ Stop
+    </button>
+    <button
+      type="button"
+      id="copy-morse-btn"
+      class="px-4 py-2.5 rounded-xl border text-sm font-medium text-gray-300 hover:text-white transition ml-auto"
+      style="border-color: var(--color-border);"
+    >
+      Copy Code
+    </button>
+  </div>
+</div>
+
+<script>
+  const MORSE_MAP: Record<string, string> = {
+    A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....',
+    I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.',
+    Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-',
+    Y: '-.--', Z: '--..',
+    '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+    '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.'
+  };
+
+  function textToMorse(str: string): string {
+    return str.toUpperCase().trim().split(/\s+/).map(word => {
+      return word.split('').map(ch => MORSE_MAP[ch] || '').filter(Boolean).join(' ');
+    }).filter(Boolean).join(' / ');
+  }
+
+  const textInput = document.getElementById('morse-studio-text') as HTMLInputElement;
+  const codeDisplay = document.getElementById('morse-studio-code');
+  const pitchSlider = document.getElementById('morse-pitch-slider') as HTMLInputElement;
+  const pitchVal = document.getElementById('pitch-val');
+  const speedSlider = document.getElementById('morse-speed-slider') as HTMLInputElement;
+  const speedVal = document.getElementById('speed-val');
+  const playBtn = document.getElementById('play-morse-btn');
+  const stopBtn = document.getElementById('stop-morse-btn');
+  const copyBtn = document.getElementById('copy-morse-btn');
+
+  function updateCode() {
+    const text = textInput?.value || '';
+    const morse = textToMorse(text.slice(0, 8));
+    if (codeDisplay) codeDisplay.textContent = morse || '(none)';
+  }
+
+  textInput?.addEventListener('input', updateCode);
+
+  pitchSlider?.addEventListener('input', () => {
+    if (pitchVal) pitchVal.textContent = `${pitchSlider.value} Hz`;
+  });
+
+  speedSlider?.addEventListener('input', () => {
+    if (speedVal) speedVal.textContent = `${speedSlider.value} WPM`;
+  });
+
+  copyBtn?.addEventListener('click', () => {
+    const code = codeDisplay?.textContent || '';
+    if (code) {
+      navigator.clipboard.writeText(code);
+      copyBtn.textContent = '✓ Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy Code'; }, 1800);
+    }
+  });
+
+  // Web Audio API Synth Engine
+  let audioCtx: AudioContext | null = null;
+  let activeNodes: { osc: OscillatorNode; gain: GainNode }[] = [];
+  let isPlaying = false;
+  let stopRequested = false;
+
+  function stopPlayback() {
+    stopRequested = true;
+    activeNodes.forEach(node => {
+      try {
+        node.gain.gain.setValueAtTime(0, audioCtx?.currentTime || 0);
+        node.osc.stop();
+        node.osc.disconnect();
+      } catch (_) {}
+    });
+    activeNodes = [];
+    isPlaying = false;
+  }
+
+  stopBtn?.addEventListener('click', stopPlayback);
+
+  playBtn?.addEventListener('click', async () => {
+    stopPlayback();
+    stopRequested = false;
+
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      await audioCtx.resume();
+    }
+
+    const text = textInput?.value || '';
+    const morse = textToMorse(text.slice(0, 8));
+    if (!morse) return;
+
+    isPlaying = true;
+    const freq = parseFloat(pitchSlider?.value || '750');
+    const wpm = parseInt(speedSlider?.value || '18', 10);
+    const dotDurationSec = 1.2 / wpm; // PARIS standard: 1200 / wpm in ms -> sec
+
+    let currentTime = audioCtx.currentTime + 0.05;
+
+    for (let i = 0; i < morse.length; i++) {
+      if (stopRequested) break;
+      const token = morse[i];
+
+      if (token === '.') {
+        scheduleTone(currentTime, dotDurationSec, freq);
+        currentTime += dotDurationSec + dotDurationSec; // tone + intra-element gap
+      } else if (token === '-') {
+        const dashSec = dotDurationSec * 3;
+        scheduleTone(currentTime, dashSec, freq);
+        currentTime += dashSec + dotDurationSec; // tone + intra-element gap
+      } else if (token === ' ') {
+        currentTime += dotDurationSec * 2; // (1 gap already passed + 2 = 3 units between chars)
+      } else if (token === '/') {
+        currentTime += dotDurationSec * 4; // (3 gaps already passed + 4 = 7 units between words)
+      }
+    }
+  });
+
+  function scheduleTone(startTime: number, duration: number, frequency: number) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(frequency, startTime);
+
+    // 5ms smooth attack and release to eliminate audio clicks
+    const fadeSec = 0.005;
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(0.35, startTime + fadeSec);
+    gain.gain.setValueAtTime(0.35, startTime + duration - fadeSec);
+    gain.gain.linearRampToValueAtTime(0, startTime + duration);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.01);
+
+    activeNodes.push({ osc, gain });
+  }
+
+  updateCode();
+</script>

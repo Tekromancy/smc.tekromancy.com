@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import InteractiveRuleSimulator from '../components/InteractiveRuleSimulator.astro';
 import { getCollection } from 'astro:content';
 
 const recentPosts = (await getCollection('blog'))
@@ -308,6 +309,25 @@ const recentPosts = (await getCollection('blog'))
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Live Interactive Rule Simulator Section -->
+  <section id="simulator" class="py-20 border-b relative" style="border-color: var(--color-border); background-color: var(--color-surface-elevated);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <h2 class="text-xs font-extrabold uppercase tracking-widest mb-3" style="color: var(--color-primary);">
+          Live Rule Engine
+        </h2>
+        <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4" style="color: var(--color-text-primary);">
+          Test the Deterministic Screening Hierarchy
+        </h3>
+        <p class="text-base" style="color: var(--color-text-secondary);">
+          Experience how our 100% on-device decision engine screens incoming callers in under 20 milliseconds without battery drain or cloud latency.
+        </p>
+      </div>
+
+      <InteractiveRuleSimulator />
     </div>
   </section>
 

@@ -5,13 +5,13 @@
 **Developer:** Tekromancy  
 **Applications Covered:**
 - **Silent Mode Control** (Package: `com.tekromancy.silentmodecontrol`)
-- **Silent Mode Control Pro** (Package: `com.tekromancy.silentmodecontrolpro` — Coming Soon)
+- **Silent Mode Control Pro** (Package: `com.tekromancy.silentmodecontrolpro`)
 
 
 ---
 
 ## 1. Introduction & Core Philosophy
-Tekromancy ("we", "us", or "our") develops **Silent Mode Control** and **Silent Mode Control Pro** (Coming Soon) with a fundamental **privacy-first, on-device architecture**.
+Tekromancy ("we", "us", or "our") develops **Silent Mode Control** and **Silent Mode Control Pro** with a fundamental **privacy-first, on-device architecture**.
 
 We believe your phone calls, contact list, and personal schedules are strictly private. Both versions of Silent Mode Control are designed to function **without external web servers, without cloud databases, and without remote telemetry or tracking services**. All data processed by the application remains on your physical device.
 
@@ -26,10 +26,17 @@ Silent Mode Control requests and utilizes only the minimum system capabilities r
 | **Android Call Screening Role (`RoleManager.ROLE_CALL_SCREENING`)** | Enables the Android Telecom system to pass incoming calls to the app's `CallScreeningService` so the app can instruct the OS whether to silence, vibrate, allow, or block the call based on your active schedules. | Evaluated purely in memory in real time. Never shared. |
 | **`android.permission.VIBRATE`** | Allows the app to trigger auxiliary vibration patterns for contacts configured with "Vibrate Only" or "Ring & Vibrate" modes. | Device hardware only. |
 | **`android.permission.POST_NOTIFICATIONS`** *(Optional, Android 13+)* | Permits optional non-intrusive system notifications regarding screened calls or service status. | Device notification tray only. |
+| **`android.permission.NFC`** *(Optional hardware capability)* | Enables writing and scanning user-initiated offline NFC tags to trigger focus profiles or bedtime snooze (`smc://...`). | Physical NFC tag only. No tag IDs or payloads are transmitted externally. |
+| **Hardware Accelerometer / Gravity Sensor** | Powers the optional Flip-to-Shhh desk meeting mute feature. Z-axis gravity vectors are evaluated in memory to detect face-down placement on a flat surface. | Ephemeral in-memory evaluation only. Sensor data is never stored, logged, or recorded. |
+| **Audio Accessory Detection & Synthesis (`AudioTrack`)** | Detects connected headphones or Bluetooth headsets to direct private chimes, DTMF telephone touch-tones, or ITU Morse tones for caller identification without audible loudspeaker disruption. | Generated locally in memory. Zero microphone or audio recording access. |
+| **Ambient Light & Proximity Sensors (`SensorManager`)** | Powers optional Sensory Adaptation to scale chime volume and haptic intensity based on whether the device is in a dark pocket/bag or quiet room without requesting microphone permissions. | Ephemeral in-memory reading at call arrival. Sensor readings are never stored, logged, or recorded. |
 
 > [!NOTE]
-> **No Sensitive Call Log or Device Contacts Permissions Requested:**  
-> In strict accordance with Google Play's Permission Minimization and Sensitive Data Policies, Silent Mode Control **does NOT** request broad `READ_CALL_LOG`, `READ_PHONE_STATE`, or `READ_CONTACTS` permissions. The app operates exclusively via the official Android Telecom Call Screening API.
+> **No Sensitive Call Log, Contacts, Location, or Network Permissions Requested:**  
+> In strict accordance with Google Play's Permission Minimization and Sensitive Data Policies, Silent Mode Control **does NOT** declare `android.permission.INTERNET` and **does NOT** request broad `READ_CALL_LOG`, `READ_PHONE_STATE`, `READ_CONTACTS`, or location (`ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`) permissions.  
+> - All call screening operates exclusively via modern Android Telecom `CallScreeningService`.  
+> - Astronomical solar scheduling (dawn, sunrise, sunset, dusk) computes celestial positions using pure offline NOAA algorithms based on user-configured coarse coordinates without GPS access.  
+> - Regional area code directories, spam storm flurry rate-limiting, and regex rule evaluations are 100% embedded and offline.
 
 ---
 
@@ -43,16 +50,16 @@ Silent Mode Control requests and utilizes only the minimum system capabilities r
 - When an incoming call is screened, the application records a timestamp, incoming phone number, resolution rule, and the resulting action (e.g. Silenced, Vibrated, Allowed, Blocked) to your local on-device audit history.
 - This audit log is stored locally only to provide you with visibility into call screening decisions.
 
-### C. App Analytics & Advertising (Free vs Pro Differences)
-- **Silent Mode Control (Free Edition):**
-  - Uses Google Firebase Analytics and Google Mobile Ads (AdMob) to support development and display non-intrusive banner promotions.
-  - Requires standard network permissions (`INTERNET`, `ACCESS_NETWORK_STATE`, and Google Advertising ID `AD_ID`) solely for ad delivery and aggregate crash/usage statistics.
-  - Call screening rules, contact schedules, and screened call audit logs remain strictly on-device and are never uploaded or transmitted.
-- **Silent Mode Control Pro (Paid Edition):**
-  - **100% Ad-Free and Zero Telemetry:** The Pro edition contains zero advertising SDKs, zero analytics trackers, and zero crash reporters.
-  - Does **NOT** declare `android.permission.INTERNET` in its manifest. The Pro app operates completely offline.
-- **Website Analytics & Advertising:** The public website (`https://smc.tekromancy.com`) may use standard Google Analytics (GA4) and Google AdSense/AdMob to measure site traffic and display advertising. You may freely use ad-blockers or privacy extensions when visiting the website.
+### C. Zero Third-Party Sharing & Zero Cloud Telemetry
+- **No Remote Servers:** We do not operate remote servers that collect, store, or process user data.
+- **No Analytics SDKs:** Neither version includes Google Firebase, Crashlytics, Mixpanel, AppsFlyer, or any external analytics tracking tools.
+- **No Third-Party Ad Networks:** Neither version contains third-party advertising SDKs (e.g., Google AdMob, Unity, AppLovin). The Free edition features only an internal, static in-house promotion to upgrade to the Pro edition. No Advertising IDs (AAID) are collected or accessed.
 - **No Data Selling:** We do not sell, rent, license, or disclose user data to data brokers, advertisers, or third parties under any circumstances.
+
+### D. Offline Encrypted Backups & Automated Log Hygiene
+- **Storage Access Framework (SAF) Backups:** When you export or restore backups, the file is transferred directly to your local file location of choice using Android's system document picker without requiring broad storage permissions.
+- **Client-Side Encryption:** Backups may be optionally encrypted with a user-defined passphrase using PBKDF2 key derivation and AES-256-GCM. Encryption and decryption occur 100% on your device; keys are never transmitted or stored remotely.
+- **Automated Log Hygiene:** Call screening audit logs can be configured to automatically prune entries older than 14, 30, or 90 days.
 
 ---
 

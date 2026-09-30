@@ -1,0 +1,288 @@
+---
+// apps/site/src/components/IcsRosterImporter.astro
+---
+
+<div class="rounded-2xl border p-6 sm:p-8 mb-8 backdrop-blur-sm" style="background-color: var(--color-surface); border-color: var(--color-border);">
+  <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center gap-2">
+      <span class="text-xl">📅</span>
+      <h2 class="text-xl font-bold" style="color: var(--color-text-primary);">
+        Shift Worker Calendar / .ics Importer
+      </h2>
+    </div>
+    <span class="text-xs px-2.5 py-1 rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-300 font-medium">
+      100% Client-Side
+    </span>
+  </div>
+  <p class="text-sm mb-6" style="color: var(--color-text-secondary);">
+    Work irregular or rotating hospital, nursing, or emergency service shifts? Upload your <code class="font-mono text-purple-400">.ics</code> roster or paste iCal text below. We'll automatically convert your recurring duty shifts into Silent Mode Control schedule rules.
+  </p>
+
+  <div class="space-y-4">
+    <!-- File Drop Area -->
+    <div
+      id="ics-dropzone"
+      class="border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition hover:border-purple-500"
+      style="border-color: var(--color-border); background-color: var(--color-surface-elevated);"
+    >
+      <input type="file" id="ics-file-input" accept=".ics,text/calendar" class="hidden" />
+      <div class="flex flex-col items-center gap-2">
+        <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+        <span class="text-sm font-semibold text-gray-200">Click to upload .ics file, or drag and drop</span>
+        <span class="text-xs text-gray-400">Supports Apple Calendar, Outlook, Google Calendar, Rotageek, WhenToWork</span>
+      </div>
+    </div>
+
+    <!-- Or Paste Area -->
+    <div>
+      <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">Or Paste Raw iCalendar (.ics) Data</label>
+      <textarea
+        id="ics-paste-input"
+        rows="3"
+        placeholder="BEGIN:VCALENDAR&#10;BEGIN:VEVENT&#10;SUMMARY:Night Shift ED&#10;DTSTART:20260928T190000&#10;DTEND:20260929T070000&#10;END:VEVENT&#10;END:VCALENDAR"
+        class="w-full px-4 py-2.5 rounded-xl border text-xs font-mono focus:outline-none focus:border-purple-500"
+        style="background-color: var(--color-surface-elevated); border-color: var(--color-border); color: var(--color-text-primary);"
+      ></textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <button
+        type="button"
+        id="parse-ics-btn"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg transition"
+      >
+        Parse Shifts into Rules
+      </button>
+      <button
+        type="button"
+        id="clear-ics-btn"
+        class="px-4 py-2.5 rounded-xl border text-sm font-medium text-gray-400 hover:text-white transition"
+        style="border-color: var(--color-border);"
+      >
+        Clear
+      </button>
+    </div>
+
+    <!-- Parsed Results Container -->
+    <div id="ics-results-container" class="hidden mt-4 pt-4 border-t" style="border-color: var(--color-border);">
+      <h3 class="text-sm font-bold text-gray-200 mb-2">Detected Shift Windows:</h3>
+      <div id="ics-shift-list" class="space-y-2 mb-4"></div>
+      <button
+        type="button"
+        id="apply-shifts-to-builder-btn"
+        class="w-full py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center justify-center gap-2"
+      >
+        <span>✓ Apply Detected Shifts to Schedule Builder</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface ParsedShift {
+    name: string;
+    startMinutes: number;
+    endMinutes: number;
+    daysOfWeek: number;
+    callMode: string;
+    sampleDate: string;
+  }
+
+  let detectedShifts: ParsedShift[] = [];
+
+  const dropzone = document.getElementById('ics-dropzone');
+  const fileInput = document.getElementById('ics-file-input') as HTMLInputElement;
+  const pasteInput = document.getElementById('ics-paste-input') as HTMLTextAreaElement;
+  const parseBtn = document.getElementById('parse-ics-btn');
+  const clearBtn = document.getElementById('clear-ics-btn');
+  const resultsContainer = document.getElementById('ics-results-container');
+  const shiftList = document.getElementById('ics-shift-list');
+  const applyBtn = document.getElementById('apply-shifts-to-builder-btn');
+
+  dropzone?.addEventListener('click', () => fileInput?.click());
+
+  fileInput?.addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const text = event.target?.result as string;
+        if (pasteInput) pasteInput.value = text;
+        parseIcs(text);
+      };
+      reader.readAsText(file);
+    }
+  });
+
+  dropzone?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('border-purple-500');
+  });
+
+  dropzone?.addEventListener('dragleave', () => {
+    dropzone.classList.remove('border-purple-500');
+  });
+
+  dropzone?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('border-purple-500');
+    const file = e.dataTransfer?.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const text = event.target?.result as string;
+        if (pasteInput) pasteInput.value = text;
+        parseIcs(text);
+      };
+      reader.readAsText(file);
+    }
+  });
+
+  parseBtn?.addEventListener('click', () => {
+    const text = pasteInput?.value || '';
+    if (text.trim()) {
+      parseIcs(text);
+    }
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    if (pasteInput) pasteInput.value = '';
+    if (fileInput) fileInput.value = '';
+    detectedShifts = [];
+    resultsContainer?.classList.add('hidden');
+  });
+
+  function parseIcs(icsText: string) {
+    const lines = icsText.split(/\r\n|\n|\r/);
+    const events: { summary: string; dtstart: string; dtend: string }[] = [];
+    let currentEvent: { summary?: string; dtstart?: string; dtend?: string } | null = null;
+
+    for (let line of lines) {
+      line = line.trim();
+      if (line.startsWith('BEGIN:VEVENT')) {
+        currentEvent = {};
+      } else if (line.startsWith('END:VEVENT')) {
+        if (currentEvent && currentEvent.dtstart && currentEvent.dtend) {
+          events.push({
+            summary: currentEvent.summary || 'Work Shift',
+            dtstart: currentEvent.dtstart,
+            dtend: currentEvent.dtend
+          });
+        }
+        currentEvent = null;
+      } else if (currentEvent) {
+        if (line.startsWith('SUMMARY:')) {
+          currentEvent.summary = line.substring(8);
+        } else if (line.startsWith('DTSTART')) {
+          const colonIdx = line.indexOf(':');
+          if (colonIdx !== -1) currentEvent.dtstart = line.substring(colonIdx + 1);
+        } else if (line.startsWith('DTEND')) {
+          const colonIdx = line.indexOf(':');
+          if (colonIdx !== -1) currentEvent.dtend = line.substring(colonIdx + 1);
+        }
+      }
+    }
+
+    if (events.length === 0) {
+      alert('No valid VEVENT blocks found in the provided iCalendar data.');
+      return;
+    }
+
+    // Convert events to shifts
+    const shiftMap = new Map<string, ParsedShift>();
+
+    for (const ev of events) {
+      const start = parseIcsDate(ev.dtstart);
+      const end = parseIcsDate(ev.dtend);
+      if (!start || !end) continue;
+
+      const startMinutes = start.getHours() * 60 + start.getMinutes();
+      const endMinutes = end.getHours() * 60 + end.getMinutes();
+
+      // Day of week: 1=Mon, 2=Tue, 4=Wed, 8=Thu, 16=Fri, 32=Sat, 64=Sun
+      const jsDay = start.getDay(); // 0=Sun, 1=Mon...
+      const dayBit = jsDay === 0 ? 64 : (1 << (jsDay - 1));
+
+      const key = `${ev.summary}_${startMinutes}_${endMinutes}`;
+      if (!shiftMap.has(key)) {
+        shiftMap.set(key, {
+          name: ev.summary,
+          startMinutes,
+          endMinutes,
+          daysOfWeek: dayBit,
+          callMode: 'SILENT',
+          sampleDate: start.toLocaleDateString()
+        });
+      } else {
+        const existing = shiftMap.get(key)!;
+        existing.daysOfWeek |= dayBit;
+      }
+    }
+
+    detectedShifts = Array.from(shiftMap.values());
+    renderDetectedShifts();
+  }
+
+  function parseIcsDate(dateStr: string): Date | null {
+    const match = dateStr.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/);
+    if (!match) return null;
+    const year = parseInt(match[1], 10);
+    const month = parseInt(match[2], 10) - 1;
+    const day = parseInt(match[3], 10);
+    const hour = parseInt(match[4], 10);
+    const min = parseInt(match[5], 10);
+    return new Date(year, month, day, hour, min);
+  }
+
+  function formatMinutes(mins: number): string {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+  }
+
+  function daysBitmaskToString(mask: number): string {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const active = days.filter((_, idx) => (mask & (1 << idx)) !== 0);
+    return active.join(', ') || 'None';
+  }
+
+  function renderDetectedShifts() {
+    if (!resultsContainer || !shiftList) return;
+    shiftList.innerHTML = '';
+
+    if (detectedShifts.length === 0) {
+      resultsContainer.classList.add('hidden');
+      return;
+    }
+
+    resultsContainer.classList.remove('hidden');
+
+    detectedShifts.forEach((shift) => {
+      const card = document.createElement('div');
+      card.className = 'flex items-center justify-between p-3 rounded-lg border text-xs bg-gray-900/60 border-gray-700';
+      card.innerHTML = `
+        <div>
+          <div class="font-bold text-gray-200">${shift.name}</div>
+          <div class="text-gray-400 mt-0.5">
+            ${formatMinutes(shift.startMinutes)} – ${formatMinutes(shift.endMinutes)} (${daysBitmaskToString(shift.daysOfWeek)})
+          </div>
+        </div>
+        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30">
+          ${shift.callMode}
+        </span>
+      `;
+      shiftList.appendChild(card);
+    });
+  }
+
+  applyBtn?.addEventListener('click', () => {
+    if (detectedShifts.length === 0) return;
+    const event = new CustomEvent('apply-shifts', {
+      detail: { shifts: detectedShifts },
+      bubbles: true
+    });
+    window.dispatchEvent(event);
+  });
+</script>

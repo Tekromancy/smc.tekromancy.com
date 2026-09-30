@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="OEM Battery Optimization Guide | Silent Mode Control"
+  description="Ensure 100% reliable call screening on Samsung, Google Pixel, Xiaomi, OnePlus, and Motorola devices with these quick battery optimization tweaks."
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-16">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-xs mb-8" style="color: var(--color-text-secondary);">
+      <a href="/" class="hover:underline">Home</a>
+      <span>/</span>
+      <span class="hover:underline">Guides</span>
+      <span>/</span>
+      <span class="text-purple-300 font-semibold">Battery Optimization</span>
+    </nav>
+
+    <!-- Header -->
+    <div class="mb-12 pb-8 border-b" style="border-color: var(--color-border);">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 border" style="background-color: var(--color-surface-elevated); border-color: var(--color-border-strong); color: var(--color-primary);">
+        <span>⚡ Reliability Guide</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight mb-4" style="color: var(--color-text-primary);">
+        OEM Battery Optimization &amp; Reliability
+      </h1>
+      <p class="text-lg leading-relaxed" style="color: var(--color-text-secondary);">
+        Android device manufacturers (OEMs) often implement aggressive proprietary battery killers that can delay or kill Telecom services before they finish screening an incoming call. Here is how to keep Silent Mode Control responsive.
+      </p>
+    </div>
+
+    <!-- Quick Tip Box -->
+    <div class="p-6 rounded-2xl border mb-12" style="background-color: var(--color-surface-elevated); border-color: var(--color-border);">
+      <h3 class="text-base font-bold text-white mb-2 flex items-center gap-2">
+        <span class="text-xl">💡</span> Why "Unrestricted" Battery Usage Does NOT Drain Battery
+      </h3>
+      <p class="text-sm leading-relaxed" style="color: var(--color-text-secondary);">
+        Silent Mode Control has <strong>no background services, no persistent wakelocks, and zero network polling</strong>. When your phone is idle, the app uses 0.0% CPU and 0.0% battery. Setting the app to "Unrestricted" simply prevents Android from delaying the Telecom screening service when a phone call rings while your screen is off.
+      </p>
+    </div>
+
+    <!-- OEM Specific Guides -->
+    <div class="space-y-12">
+      <!-- Google Pixel & Motorola -->
+      <section class="p-6 rounded-2xl border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center font-bold text-lg">
+            G
+          </div>
+          <div>
+            <h2 class="text-xl font-bold" style="color: var(--color-text-primary);">Google Pixel &amp; Motorola (Stock Android)</h2>
+            <span class="text-xs text-purple-300">Android 10, 11, 12, 13, 14, 15+</span>
+          </div>
+        </div>
+        <ol class="list-decimal list-inside space-y-2 text-sm ml-2" style="color: var(--color-text-secondary);">
+          <li>Long-press the <strong>Silent Mode Control</strong> app icon &rarr; tap <strong>App Info (ⓘ)</strong>.</li>
+          <li>Tap <strong>App battery usage</strong>.</li>
+          <li>Select <strong>Unrestricted</strong> (Default is usually "Optimized").</li>
+        </ol>
+      </section>
+
+      <!-- Samsung Galaxy -->
+      <section class="p-6 rounded-2xl border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-lg">
+            S
+          </div>
+          <div>
+            <h2 class="text-xl font-bold" style="color: var(--color-text-primary);">Samsung Galaxy (One UI)</h2>
+            <span class="text-xs text-blue-300">One UI 4, 5, 6, 7</span>
+          </div>
+        </div>
+        <ol class="list-decimal list-inside space-y-2 text-sm ml-2" style="color: var(--color-text-secondary);">
+          <li>Open <strong>Settings &rarr; Apps &rarr; Silent Mode Control</strong>.</li>
+          <li>Tap <strong>Battery</strong> &rarr; choose <strong>Unrestricted</strong>.</li>
+          <li>Open <strong>Settings &rarr; Battery &rarr; Background usage limits</strong>.</li>
+          <li>Verify that Silent Mode Control is <strong>NOT</strong> in "Sleeping apps" or "Deep sleeping apps".</li>
+          <li>(Optional) Add Silent Mode Control to <strong>Never sleeping apps</strong>.</li>
+        </ol>
+      </section>
+
+      <!-- Xiaomi & POCO -->
+      <section class="p-6 rounded-2xl border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-orange-600/20 text-orange-400 flex items-center justify-center font-bold text-lg">
+            X
+          </div>
+          <div>
+            <h2 class="text-xl font-bold" style="color: var(--color-text-primary);">Xiaomi, Redmi &amp; POCO (MIUI / HyperOS)</h2>
+            <span class="text-xs text-orange-300">HyperOS &amp; MIUI 13/14</span>
+          </div>
+        </div>
+        <ol class="list-decimal list-inside space-y-2 text-sm ml-2" style="color: var(--color-text-secondary);">
+          <li>Open <strong>Settings &rarr; Apps &rarr; Manage apps &rarr; Silent Mode Control</strong>.</li>
+          <li>Enable <strong>Autostart</strong> (toggle ON).</li>
+          <li>Scroll down to <strong>Battery saver</strong> and set to <strong>No restrictions</strong>.</li>
+        </ol>
+      </section>
+
+      <!-- OnePlus & OPPO -->
+      <section class="p-6 rounded-2xl border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-red-600/20 text-red-400 flex items-center justify-center font-bold text-lg">
+            1+
+          </div>
+          <div>
+            <h2 class="text-xl font-bold" style="color: var(--color-text-primary);">OnePlus &amp; OPPO (OxygenOS / ColorOS)</h2>
+            <span class="text-xs text-red-300">OxygenOS 12, 13, 14</span>
+          </div>
+        </div>
+        <ol class="list-decimal list-inside space-y-2 text-sm ml-2" style="color: var(--color-text-secondary);">
+          <li>Open <strong>Settings &rarr; Apps &rarr; App management &rarr; Silent Mode Control</strong>.</li>
+          <li>Tap <strong>Battery usage</strong>.</li>
+          <li>Enable <strong>Allow background activity</strong> and <strong>Allow auto-launch</strong>.</li>
+        </ol>
+      </section>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="mt-16 pt-8 border-t flex flex-col sm:flex-row items-center justify-between gap-4" style="border-color: var(--color-border);">
+      <a href="/guides/grapheneos" class="text-sm font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-2">
+        <span>GrapheneOS &amp; Hardened Android Guide &rarr;</span>
+      </a>
+      <a href="/" class="text-sm font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-2">
+        <span>Back to Homepage &rarr;</span>
+      </a>
+    </div>
+  </div>
+</BaseLayout>

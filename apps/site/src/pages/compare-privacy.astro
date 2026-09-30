@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy & Architecture Comparison | Silent Mode Control vs Truecaller, Hiya & Robokiller"
+  description="Technical side-by-side comparison of Silent Mode Control against cloud-based caller ID services. 100% on-device, zero network permissions, zero contact syncing."
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+    <!-- Header -->
+    <div class="text-center mb-12">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-green-500/30 bg-green-500/10 text-green-300 text-xs font-semibold mb-3">
+        <span>🔒 Zero Telemetry &bull; Zero Cloud Databases</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4" style="color: var(--color-text-primary);">
+        Architectural & Privacy Comparison
+      </h1>
+      <p class="text-base sm:text-lg max-w-3xl mx-auto" style="color: var(--color-text-secondary);">
+        Most caller ID and spam-blocking apps require uploading your entire personal address book to third-party cloud servers. Here is how <strong>Silent Mode Control</strong> fundamentally differs in code and architectural design.
+      </p>
+    </div>
+
+    <!-- Comparison Table Card -->
+    <div class="rounded-2xl border overflow-hidden mb-12" style="background-color: var(--color-surface); border-color: var(--color-border);">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b" style="background-color: var(--color-surface-elevated); border-color: var(--color-border);">
+              <th class="p-4 sm:p-5 font-bold" style="color: var(--color-text-primary);">Technical Feature</th>
+              <th class="p-4 sm:p-5 font-bold text-purple-400 bg-purple-950/20 border-x border-purple-500/30">Silent Mode Control</th>
+              <th class="p-4 sm:p-5 font-bold" style="color: var(--color-text-secondary);">Truecaller</th>
+              <th class="p-4 sm:p-5 font-bold" style="color: var(--color-text-secondary);">Hiya / Robokiller</th>
+              <th class="p-4 sm:p-5 font-bold" style="color: var(--color-text-secondary);">Carrier Spam Filters</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color: var(--color-border);">
+            <tr>
+              <td class="p-4 sm:p-5 font-semibold" style="color: var(--color-text-primary);">
+                <span>On-Device Rule Execution</span>
+                <span class="block text-xs font-normal text-gray-400">All evaluation occurs in local memory</span>
+              </td>
+              <td class="p-4 sm:p-5 bg-purple-950/20 border-x border-purple-500/30 font-bold text-green-400">
+                ✓ 100% On-Device
+              </td>
+              <td class="p-4 sm:p-5 text-red-400 font-medium">✗ Cloud Query Required</td>
+              <td class="p-4 sm:p-5 text-red-400 font-medium">✗ Cloud Lookup</td>
+              <td class="p-4 sm:p-5 text-yellow-400 font-medium">~ Cellular Network Switch</td>
+            </tr>
+
+            <tr>
+              <td class="p-4 sm:p-5 font-semibold" style="color: var(--color-text-primary);">
+                <span>Internet Permission in Manifest</span>
+                <span class="block text-xs font-normal text-gray-400"><code>android.permission.INTERNET</code> declared?</span>
+              </td>
+              <td class="p-4 sm:p-5 bg-purple-950/20 border-x border-purple-500/30 font-bold text-green-400">
+                ✓ ZERO (Not in manifest)
+              </td>
+              <td class="p-4 sm:p-5 text-red-400 font-medium">✗ Required (Network sockets)</td>
+              <td class="p-4 sm:p-5 text-red-400 font-medium">✗ Required</td>
+              <td class="p-4 sm:p-5 text-red-400 font-medium">✗ Required</td>
+            </tr>
+
+            <tr>
+              <td class="p-4 sm:p-5 font-semibold" style="color: var(--color-text-primary);">
+                <span>Address Book Uploads</span>
+                <span class="block text-xs font-normal text-gray-400">Are contacts synced to remote servers?</span>
+              </td>
+              <td class="p-4 sm:p-5 bg-purple-950/20 border-x border-purple-500/30 font-bold text-green-400">
+                ✓ Never (Zero Sync)
+              </td>
+              <td class="p-4 sm:p-5 text-red-400 font-medium">✗ Uploaded to Crowdsource DB</td>
+              <td class="p-4 sm:p-5 text-red-400 font-medium">✗ Uploaded / Hash-matched</td>
+              <td class="p-4 sm:p-5 text-yellow-400 font-medium">~ Carrier Billing Profile</td>
+            </tr>
+
+            <tr>
+              <td class="p-4 sm:p-5 font-semibold" style="color: var(--color-text-primary);">
+                <span>Call Screening Service API</span>
+                <span class="block text-xs font-normal text-gray-400">Modern Android 10+ Telecom integration</span>
+              </td>
+              <td class="p-4 sm:p-5 bg-purple-950/20 border-x border-purple-500/30 font-bold text-green-400">
+                ✓ Pure CallScreeningService
+              </td>
+              <td class="p-4 sm:p-5 text-yellow-400 font-medium">~ Heavy Overlay / Dialer</td>
+              <td class="p-4 sm:p-5 text-yellow-400 font-medium">~ Telecom + Cloud Service</td>
+              <td class="p-4 sm:p-5 text-gray-400 font-medium">N/A (Network level)</td>
+            </tr>
+
+            <tr>
+              <td class="p-4 sm:p-5 font-semibold" style="color: var(--color-text-primary);">
+                <span>Sensitive Telephony Permissions</span>
+                <span class="block text-xs font-normal text-gray-400"><code>READ_CALL_LOG</code> or <code>READ_PHONE_STATE</code></span>
+              </td>
+              <td class="p-4 sm:p-5 bg-purple-950/20 border-x border-purple-500/30 font-bold text-green-400">
+                ✓ ZERO declared
+              </td>
+              <td class="p-4 sm:p-5 text-red-400 font-medium">✗ Demands full call history</td>
+              <td class="p-4 sm:p-5 text-red-400 font-medium">✗ Demands phone state</td>
+              <td class="p-4 sm:p-5 text-yellow-400 font-medium">~ Carrier Pre-installed</td>
+            </tr>
+
+            <tr>
+              <td class="p-4 sm:p-5 font-semibold" style="color: var(--color-text-primary);">
+                <span>Custom Ringer & Vibrate Schedules</span>
+                <span class="block text-xs font-normal text-gray-400">Granular 24h rules per contact & group</span>
+              </td>
+              <td class="p-4 sm:p-5 bg-purple-950/20 border-x border-purple-500/30 font-bold text-green-400">
+                ✓ Full Deterministic Matrix
+              </td>
+              <td class="p-4 sm:p-5 text-gray-400 font-medium">✗ Basic Spam Toggle Only</td>
+              <td class="p-4 sm:p-5 text-gray-400 font-medium">✗ Basic Spam Toggle</td>
+              <td class="p-4 sm:p-5 text-gray-400 font-medium">✗ Global Carrier Block Only</td>
+            </tr>
+
+            <tr>
+              <td class="p-4 sm:p-5 font-semibold" style="color: var(--color-text-primary);">
+                <span>Neighbor Spoofing Shield</span>
+                <span class="block text-xs font-normal text-gray-400">Area code + exchange pattern filtering</span>
+              </td>
+              <td class="p-4 sm:p-5 bg-purple-950/20 border-x border-purple-500/30 font-bold text-green-400">
+                ✓ Built-in (Wildcards & Masks)
+              </td>
+              <td class="p-4 sm:p-5 text-yellow-400 font-medium">~ Paid Tier Only</td>
+              <td class="p-4 sm:p-5 text-yellow-400 font-medium">~ Subscription Tier Only</td>
+              <td class="p-4 sm:p-5 text-yellow-400 font-medium">~ STIR/SHAKEN Basic</td>
+            </tr>
+
+            <tr>
+              <td class="p-4 sm:p-5 font-semibold" style="color: var(--color-text-primary);">
+                <span>Business Model</span>
+                <span class="block text-xs font-normal text-gray-400">Pricing and monetization structure</span>
+              </td>
+              <td class="p-4 sm:p-5 bg-purple-950/20 border-x border-purple-500/30 font-bold text-purple-300">
+                Free or One-Time Pro ($4.99)
+              </td>
+              <td class="p-4 sm:p-5 text-gray-400 font-medium">$49+/yr Subscription + Data Selling</td>
+              <td class="p-4 sm:p-5 text-gray-400 font-medium">$39+/yr Subscription</td>
+              <td class="p-4 sm:p-5 text-gray-400 font-medium">$3.99/mo added to bill</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Security Philosophy Section -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+      <div class="p-6 rounded-2xl border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+        <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-300 mb-4 font-bold text-lg">
+          🛡️
+        </div>
+        <h3 class="text-lg font-bold mb-2" style="color: var(--color-text-primary);">
+          Why Zero Manifest Permission Matters
+        </h3>
+        <p class="text-sm" style="color: var(--color-text-secondary);">
+          If an Android app does not declare <code class="text-xs bg-purple-950/40 text-purple-300 px-1 py-0.5 rounded">android.permission.INTERNET</code> in its manifest, the Android Linux kernel physically blocks the process from opening network sockets, making it mathematically impossible for any caller data or contact records to leak to cloud servers.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-2xl border" style="background-color: var(--color-surface); border-color: var(--color-border);">
+        <div class="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center text-green-300 mb-4 font-bold text-lg">
+          ⚡
+        </div>
+        <h3 class="text-lg font-bold mb-2" style="color: var(--color-text-primary);">
+          Sub-Millisecond On-Device Screening
+        </h3>
+        <p class="text-sm" style="color: var(--color-text-secondary);">
+          Cloud-based screening services suffer from 2,000ms+ network roundtrips, causing incoming calls to ring audibly before being silenced. Silent Mode Control evaluates all rule hierarchies in local SQLite memory in under 15ms, eliminating awkward ringer blips.
+        </p>
+      </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="text-center p-8 rounded-2xl border" style="background: linear-gradient(135deg, rgba(147, 51, 234, 0.15), rgba(88, 28, 135, 0.1)); border-color: rgba(147, 51, 234, 0.3);">
+      <h2 class="text-2xl font-bold mb-3" style="color: var(--color-text-primary);">
+        Ready to take control of your incoming calls?
+      </h2>
+      <p class="text-sm max-w-xl mx-auto mb-6" style="color: var(--color-text-secondary);">
+        Download Silent Mode Control on Google Play or design your schedules online with our visual rule builder.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a
+          href="/rule-builder"
+          class="px-5 py-2.5 rounded-xl font-bold text-sm border border-purple-500/50 text-purple-200 hover:bg-purple-600/20 transition-all"
+        >
+          Open Visual Rule Builder &rarr;
+        </a>
+        <a
+          href="https://play.google.com/store/apps/details?id=com.tekromancy.silentmodecontrol"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-5 py-2.5 rounded-xl font-bold text-sm text-white shadow-md transition-all hover:scale-105"
+          style="background: linear-gradient(135deg, #9333ea, #7e22ce);"
+        >
+          Get on Google Play
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

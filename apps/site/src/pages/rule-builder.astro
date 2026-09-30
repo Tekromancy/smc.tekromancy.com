@@ -1,0 +1,526 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import IcsRosterImporter from '../components/IcsRosterImporter.astro';
+import MorseToneStudio from '../components/MorseToneStudio.astro';
+import OfflineRuleSimulator from '../components/OfflineRuleSimulator.astro';
+import PrintableRosterExporter from '../components/PrintableRosterExporter.astro';
+---
+
+<BaseLayout
+  title="Visual Schedule Rule Builder | Silent Mode Control"
+  description="Build custom call screening schedules and ringer policies in your browser, then export an instant setup code into Silent Mode Control."
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+    <!-- Header -->
+    <div class="text-center mb-10">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-300 text-xs font-semibold mb-3">
+        <span>⚡ Companion Web Utility</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3" style="color: var(--color-text-primary);">
+        Visual Schedule Rule Builder
+      </h1>
+      <p class="text-base sm:text-lg max-w-2xl mx-auto" style="color: var(--color-text-secondary);">
+        Design granular time windows, days of the week, and ringer/vibration behaviors in your browser. Generate an instant, offline setup code (<code class="font-mono text-purple-400">SMC1:...</code>) to import directly into the app.
+      </p>
+    </div>
+
+    <!-- Calendar & Shift Roster Importer -->
+    <IcsRosterImporter />
+
+    <!-- Rule Builder Card -->
+    <div class="rounded-2xl border p-6 sm:p-8 mb-8 backdrop-blur-sm" style="background-color: var(--color-surface); border-color: var(--color-border);">
+      <h2 class="text-xl font-bold mb-6 flex items-center gap-2" style="color: var(--color-text-primary);">
+        <span>1. Define Schedule Rules</span>
+      </h2>
+
+      <!-- Quick Preset Templates -->
+      <div class="mb-6 pb-6 border-b" style="border-color: var(--color-border);">
+        <label class="block text-xs font-semibold uppercase tracking-wider mb-2.5" style="color: var(--color-text-secondary);">Quick Preset Templates</label>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-preset="workday" class="preset-template-btn px-3 py-1.5 rounded-lg border text-xs font-medium bg-gray-900 border-gray-700 hover:border-purple-500 text-gray-200 transition">💼 Workday Focus (9-5)</button>
+          <button type="button" data-preset="night-sleep" class="preset-template-btn px-3 py-1.5 rounded-lg border text-xs font-medium bg-gray-900 border-gray-700 hover:border-purple-500 text-gray-200 transition">🌙 Deep Sleep (22:00-07:00)</button>
+          <button type="button" data-preset="shift-ab" class="preset-template-btn px-3 py-1.5 rounded-lg border text-xs font-medium bg-gray-900 border-gray-700 hover:border-purple-500 text-gray-200 transition">🔄 Bi-Weekly Shift (Week A/B)</button>
+          <button type="button" data-preset="solar-dusk" class="preset-template-btn px-3 py-1.5 rounded-lg border text-xs font-medium bg-gray-900 border-gray-700 hover:border-purple-500 text-gray-200 transition">🌅 Solar: Dusk to Dawn Mute</button>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Rule Name -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">Rule Name</label>
+          <input
+            type="text"
+            id="rule-name-input"
+            placeholder="e.g., Deep Focus / Work Hours"
+            value="Workday Focus"
+            class="w-full px-4 py-2.5 rounded-xl border text-sm font-medium focus:outline-none focus:border-purple-500 transition-colors"
+            style="background-color: var(--color-surface-elevated); border-color: var(--color-border); color: var(--color-text-primary);"
+          />
+        </div>
+
+        <!-- Days of Week Selector -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">Active Days</label>
+          <div class="flex flex-wrap gap-2" id="days-selector">
+            <button type="button" data-day="1" class="day-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition-all bg-purple-600 text-white border-purple-500">Mon</button>
+            <button type="button" data-day="2" class="day-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition-all bg-purple-600 text-white border-purple-500">Tue</button>
+            <button type="button" data-day="4" class="day-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition-all bg-purple-600 text-white border-purple-500">Wed</button>
+            <button type="button" data-day="8" class="day-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition-all bg-purple-600 text-white border-purple-500">Thu</button>
+            <button type="button" data-day="16" class="day-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition-all bg-purple-600 text-white border-purple-500">Fri</button>
+            <button type="button" data-day="32" class="day-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition-all bg-transparent text-gray-400 border-gray-700">Sat</button>
+            <button type="button" data-day="64" class="day-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition-all bg-transparent text-gray-400 border-gray-700">Sun</button>
+          </div>
+        </div>
+
+        <!-- Time Range -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">Start Time</label>
+            <input
+              type="time"
+              id="start-time-input"
+              value="09:00"
+              class="w-full px-4 py-2.5 rounded-xl border text-sm font-medium focus:outline-none focus:border-purple-500"
+              style="background-color: var(--color-surface-elevated); border-color: var(--color-border); color: var(--color-text-primary);"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">End Time</label>
+            <input
+              type="time"
+              id="end-time-input"
+              value="17:00"
+              class="w-full px-4 py-2.5 rounded-xl border text-sm font-medium focus:outline-none focus:border-purple-500"
+              style="background-color: var(--color-surface-elevated); border-color: var(--color-border); color: var(--color-text-primary);"
+            />
+          </div>
+        </div>
+
+        <!-- Advanced Rotation & Solar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">Rotating Shift Cycle</label>
+            <select
+              id="rotation-cycle-select"
+              class="w-full px-4 py-2.5 rounded-xl border text-sm font-medium focus:outline-none focus:border-purple-500"
+              style="background-color: var(--color-surface-elevated); border-color: var(--color-border); color: var(--color-text-primary);"
+            >
+              <option value="WEEKLY">Weekly (Standard)</option>
+              <option value="BIWEEKLY_A">Bi-Weekly (Week A)</option>
+              <option value="BIWEEKLY_B">Bi-Weekly (Week B)</option>
+              <option value="FOUR_WEEK_ROTATION">4-Week Rotation Cycle</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">Astronomical Solar Alignment</label>
+            <select
+              id="solar-trigger-select"
+              class="w-full px-4 py-2.5 rounded-xl border text-sm font-medium focus:outline-none focus:border-purple-500"
+              style="background-color: var(--color-surface-elevated); border-color: var(--color-border); color: var(--color-text-primary);"
+            >
+              <option value="NONE">Fixed Clock Time</option>
+              <option value="DUSK_TO_DAWN">Dusk to Dawn (Civil Twilight)</option>
+              <option value="SUNRISE_TO_SUNSET">Sunrise to Sunset (Daylight)</option>
+              <option value="TWILIGHT_TO_SUNRISE">Twilight to Sunrise (Night Only)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Call Mode Selector -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">Applied Call Mode</label>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="mode-selector">
+            <button type="button" data-mode="SILENT" class="mode-btn px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-purple-600 text-white border-purple-500">Silent / Mute</button>
+            <button type="button" data-mode="VIBRATE_ONLY" class="mode-btn px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-transparent text-gray-400 border-gray-700">Vibrate Only</button>
+            <button type="button" data-mode="RING_ONLY" class="mode-btn px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-transparent text-gray-400 border-gray-700">Ring Only</button>
+            <button type="button" data-mode="RING_AND_VIBRATE" class="mode-btn px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-transparent text-gray-400 border-gray-700">Ring & Vibrate</button>
+            <button type="button" data-mode="BLOCK" class="mode-btn px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-transparent text-gray-400 border-gray-700">Block Call</button>
+          </div>
+        </div>
+
+        <!-- Add Button -->
+        <button
+          type="button"
+          id="add-rule-btn"
+          class="w-full py-3 rounded-xl font-bold text-sm text-white shadow-md transition-all hover:scale-[1.01] hover:opacity-95"
+          style="background: linear-gradient(135deg, #9333ea, #7e22ce);"
+        >
+          + Add Rule to Current Set
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Rule Set List -->
+    <div class="rounded-2xl border p-6 sm:p-8 mb-8" style="background-color: var(--color-surface); border-color: var(--color-border);">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold" style="color: var(--color-text-primary);">
+          <span>2. Configured Rules (<span id="rule-count">1</span>)</span>
+        </h2>
+        <button type="button" id="clear-rules-btn" class="text-xs text-red-400 hover:text-red-300 font-semibold underline">Clear All</button>
+      </div>
+
+      <div id="rules-list" class="space-y-3 mb-6">
+        <!-- Rendered dynamically by client script -->
+      </div>
+
+      <!-- Setup Code Output -->
+      <div class="border-t pt-6" style="border-color: var(--color-border);">
+        <h3 class="text-base font-bold mb-2" style="color: var(--color-text-primary);">
+          <span>3. Generated Setup Code & QR</span>
+        </h3>
+        <p class="text-xs mb-3" style="color: var(--color-text-secondary);">
+          Tap copy or scan the offline QR code with Silent Mode Control on your Android phone:
+        </p>
+
+        <div class="flex items-center gap-2 mb-6">
+          <input
+            type="text"
+            id="setup-code-output"
+            readonly
+            class="flex-1 px-4 py-2.5 rounded-xl border font-mono text-xs focus:outline-none select-all"
+            style="background-color: var(--color-surface-elevated); border-color: var(--color-border); color: #c084fc;"
+          />
+          <button
+            type="button"
+            id="copy-code-btn"
+            class="px-4 py-2.5 rounded-xl font-bold text-xs text-white transition-all bg-purple-600 hover:bg-purple-500 whitespace-nowrap shadow-sm"
+          >
+            Copy Code
+          </button>
+        </div>
+
+        <!-- Offline QR Code Display Card -->
+        <div class="p-5 rounded-2xl border flex flex-col sm:flex-row items-center gap-6" style="background-color: var(--color-surface-elevated); border-color: var(--color-border);">
+          <div class="bg-white p-2.5 rounded-xl shadow-md flex-shrink-0 flex items-center justify-center">
+            <canvas id="qrcode-canvas" class="w-36 h-36 sm:w-44 sm:h-44 block"></canvas>
+          </div>
+          <div class="flex-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-green-500/10 text-green-400 border border-green-500/20 mb-2">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg>
+              <span>100% Offline QR Code</span>
+            </div>
+            <h4 class="text-sm font-bold text-white mb-1">Instant QR Sharing</h4>
+            <p class="text-xs text-gray-400 mb-4 leading-relaxed">
+              This QR code renders locally in your browser. It contains your shift schedules, solar parameters, and custom modes with zero network transmission. Scan directly with your camera or save as an image.
+            </p>
+            <button
+              type="button"
+              id="download-qr-btn"
+              class="px-3.5 py-2 rounded-xl border text-xs font-semibold bg-gray-800 border-gray-700 hover:border-purple-400 text-gray-200 transition flex items-center gap-2"
+            >
+              <span>💾 Save QR Image</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acoustic Identity & Morse Tone Studio -->
+    <MorseToneStudio />
+
+    <!-- Interactive Offline Rule Simulator -->
+    <OfflineRuleSimulator />
+
+    <!-- Printable Shift Roster Card Exporter -->
+    <PrintableRosterExporter />
+  </div>
+
+  <script>
+    import QRCode from 'qrcode';
+
+    // State
+    let activeDaysBitmask = 1 | 2 | 4 | 8 | 16; // Weekdays
+    let selectedMode = 'SILENT';
+    let rules = [
+      {
+        name: 'Workday Focus',
+        startMinutes: 540, // 09:00
+        endMinutes: 1020, // 17:00
+        daysOfWeek: 31,
+        callMode: 'SILENT',
+        rotationCycle: 'WEEKLY',
+        solarTrigger: 'NONE',
+        solarOffsetMinutes: 0,
+        isActive: true
+      }
+    ];
+
+    // Listen to custom apply-shifts event from IcsRosterImporter
+    window.addEventListener('apply-shifts', (e: Event) => {
+      const customEvent = e as CustomEvent;
+      const shifts = customEvent.detail?.shifts || [];
+      if (shifts.length > 0) {
+        rules = shifts.map((s: any) => ({
+          name: s.name,
+          startMinutes: s.startMinutes,
+          endMinutes: s.endMinutes,
+          daysOfWeek: s.daysOfWeek,
+          callMode: s.callMode || 'SILENT',
+          rotationCycle: 'WEEKLY',
+          solarTrigger: 'NONE',
+          solarOffsetMinutes: 0,
+          isActive: true
+        }));
+        renderRules();
+        window.scrollTo({ top: 350, behavior: 'smooth' });
+      }
+    });
+
+    // DOM Elements
+    const daysSelector = document.getElementById('days-selector');
+    const modeSelector = document.getElementById('mode-selector');
+    const ruleNameInput = document.getElementById('rule-name-input') as HTMLInputElement | null;
+    const startTimeInput = document.getElementById('start-time-input') as HTMLInputElement | null;
+    const endTimeInput = document.getElementById('end-time-input') as HTMLInputElement | null;
+    const rotationCycleSelect = document.getElementById('rotation-cycle-select') as HTMLSelectElement | null;
+    const solarTriggerSelect = document.getElementById('solar-trigger-select') as HTMLSelectElement | null;
+    const addRuleBtn = document.getElementById('add-rule-btn');
+    const clearRulesBtn = document.getElementById('clear-rules-btn');
+    const rulesList = document.getElementById('rules-list');
+    const ruleCount = document.getElementById('rule-count');
+    const setupCodeOutput = document.getElementById('setup-code-output') as HTMLInputElement | null;
+    const copyCodeBtn = document.getElementById('copy-code-btn');
+    const qrCanvas = document.getElementById('qrcode-canvas') as HTMLCanvasElement | null;
+    const downloadQrBtn = document.getElementById('download-qr-btn');
+
+    // Day button toggle
+    daysSelector?.querySelectorAll('.day-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const bit = parseInt(btn.getAttribute('data-day') || '0', 10);
+        if ((activeDaysBitmask & bit) !== 0) {
+          activeDaysBitmask &= ~bit;
+          btn.className = 'day-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition-all bg-transparent text-gray-400 border-gray-700';
+        } else {
+          activeDaysBitmask |= bit;
+          btn.className = 'day-btn px-3 py-1.5 rounded-lg border text-xs font-bold transition-all bg-purple-600 text-white border-purple-500';
+        }
+      });
+    });
+
+    // Mode button toggle
+    modeSelector?.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedMode = btn.getAttribute('data-mode') || 'SILENT';
+        modeSelector.querySelectorAll('.mode-btn').forEach(b => {
+          b.className = 'mode-btn px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-transparent text-gray-400 border-gray-700';
+        });
+        btn.className = 'mode-btn px-3 py-2 rounded-xl border text-xs font-bold transition-all bg-purple-600 text-white border-purple-500';
+      });
+    });
+
+    function timeToMinutes(val: string) {
+      if (!val) return 0;
+      const parts = val.split(':');
+      return (parseInt(parts[0], 10) * 60) + parseInt(parts[1], 10);
+    }
+
+    function formatMinutes(min: number) {
+      const h = String(Math.floor(min / 60)).padStart(2, '0');
+      const m = String(min % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function updateQr(code: string) {
+      if (!qrCanvas || !code) return;
+      QRCode.toCanvas(qrCanvas, code, {
+        width: 176,
+        margin: 1,
+        color: {
+          dark: '#1e1b4b',
+          light: '#ffffff'
+        }
+      }, (err) => {
+        if (err) console.error('[QR Generation Error]', err);
+      });
+    }
+
+    function generateSetupCode() {
+      const payload = {
+        version: 1,
+        name: rules.length > 0 ? rules[0].name + ' Set' : 'Custom Rules',
+        rules: rules
+      };
+      const jsonStr = JSON.stringify(payload);
+      // UTF-8 base64
+      const base64 = btoa(unescape(encodeURIComponent(jsonStr))).replace(/=/g, '');
+      const code = `SMC1:${base64}`;
+      if (setupCodeOutput) {
+        setupCodeOutput.value = code;
+      }
+      updateQr(code);
+    }
+
+    function renderRules() {
+      if (!rulesList) return;
+      rulesList.innerHTML = '';
+      if (ruleCount) ruleCount.textContent = String(rules.length);
+
+      if (rules.length === 0) {
+        rulesList.innerHTML = '<div class="text-sm text-gray-400 py-3 italic">No rules added yet. Create one above or select a preset template!</div>';
+        generateSetupCode();
+        return;
+      }
+
+      rules.forEach((rule, idx) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between p-3.5 rounded-xl border border-gray-800 bg-gray-900/60';
+        const cycleBadge = rule.rotationCycle && rule.rotationCycle !== 'WEEKLY'
+          ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">${rule.rotationCycle}</span>`
+          : '';
+        const solarBadge = rule.solarTrigger && rule.solarTrigger !== 'NONE'
+          ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">🌅 ${rule.solarTrigger}</span>`
+          : '';
+
+        item.innerHTML = `
+          <div>
+            <div class="font-bold text-sm text-white flex items-center gap-2">
+              <span>${rule.name}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">${rule.callMode}</span>
+              ${cycleBadge}
+              ${solarBadge}
+            </div>
+            <div class="text-xs text-gray-400 mt-0.5">
+              ${rule.solarTrigger !== 'NONE' ? 'Aligned to Sun (NOAA Solar)' : `${formatMinutes(rule.startMinutes)} – ${formatMinutes(rule.endMinutes)}`} &bull; Days: ${rule.daysOfWeek}
+            </div>
+          </div>
+          <button type="button" data-idx="${idx}" class="remove-btn text-xs text-red-400 hover:text-red-300 px-2 py-1">Remove</button>
+        `;
+        rulesList.appendChild(item);
+      });
+
+      rulesList.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-idx') || '0', 10);
+          rules.splice(idx, 1);
+          renderRules();
+        });
+      });
+
+      generateSetupCode();
+    }
+
+    addRuleBtn?.addEventListener('click', () => {
+      const name = ruleNameInput?.value.trim() || 'Custom Schedule';
+      const startMin = timeToMinutes(startTimeInput?.value || '09:00');
+      const endMin = timeToMinutes(endTimeInput?.value || '17:00');
+      const rotation = rotationCycleSelect?.value || 'WEEKLY';
+      const solar = solarTriggerSelect?.value || 'NONE';
+
+      rules.push({
+        name: name,
+        startMinutes: startMin,
+        endMinutes: endMin,
+        daysOfWeek: activeDaysBitmask,
+        callMode: selectedMode,
+        rotationCycle: rotation,
+        solarTrigger: solar,
+        solarOffsetMinutes: 0,
+        isActive: true
+      });
+
+      renderRules();
+    });
+
+    clearRulesBtn?.addEventListener('click', () => {
+      rules = [];
+      renderRules();
+    });
+
+    copyCodeBtn?.addEventListener('click', () => {
+      if (setupCodeOutput && setupCodeOutput.value) {
+        navigator.clipboard.writeText(setupCodeOutput.value).then(() => {
+          copyCodeBtn.textContent = 'Copied!';
+          setTimeout(() => {
+            copyCodeBtn.textContent = 'Copy Code';
+          }, 2000);
+        });
+      }
+    });
+
+    downloadQrBtn?.addEventListener('click', () => {
+      if (!qrCanvas) return;
+      const link = document.createElement('a');
+      link.download = 'silent-mode-schedule-qr.png';
+      link.href = qrCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // Preset button listeners
+    document.querySelectorAll('.preset-template-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = btn.getAttribute('data-preset');
+        if (preset === 'workday') {
+          rules = [
+            {
+              name: 'Workday Focus',
+              startMinutes: 540,
+              endMinutes: 1020,
+              daysOfWeek: 31,
+              callMode: 'SILENT',
+              rotationCycle: 'WEEKLY',
+              solarTrigger: 'NONE',
+              solarOffsetMinutes: 0,
+              isActive: true
+            }
+          ];
+        } else if (preset === 'night-sleep') {
+          rules = [
+            {
+              name: 'Deep Sleep',
+              startMinutes: 1320,
+              endMinutes: 420,
+              daysOfWeek: 127,
+              callMode: 'SILENT',
+              rotationCycle: 'WEEKLY',
+              solarTrigger: 'NONE',
+              solarOffsetMinutes: 0,
+              isActive: true
+            }
+          ];
+        } else if (preset === 'shift-ab') {
+          rules = [
+            {
+              name: 'Week A Day Shift',
+              startMinutes: 420,
+              endMinutes: 1140,
+              daysOfWeek: 31,
+              callMode: 'SILENT',
+              rotationCycle: 'BIWEEKLY_A',
+              solarTrigger: 'NONE',
+              solarOffsetMinutes: 0,
+              isActive: true
+            },
+            {
+              name: 'Week B Night Shift',
+              startMinutes: 1140,
+              endMinutes: 420,
+              daysOfWeek: 31,
+              callMode: 'VIBRATE_ONLY',
+              rotationCycle: 'BIWEEKLY_B',
+              solarTrigger: 'NONE',
+              solarOffsetMinutes: 0,
+              isActive: true
+            }
+          ];
+        } else if (preset === 'solar-dusk') {
+          rules = [
+            {
+              name: 'Dusk to Dawn Quiet',
+              startMinutes: 0,
+              endMinutes: 1439,
+              daysOfWeek: 127,
+              callMode: 'SILENT',
+              rotationCycle: 'WEEKLY',
+              solarTrigger: 'DUSK_TO_DAWN',
+              solarOffsetMinutes: 0,
+              isActive: true
+            }
+          ];
+        }
+        renderRules();
+      });
+    });
+
+    renderRules();
+  </script>
+</BaseLayout>
