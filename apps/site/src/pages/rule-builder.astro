@@ -348,6 +348,10 @@ import PrintableRosterExporter from '../components/PrintableRosterExporter.astro
         setupCodeOutput.value = code;
       }
       updateQr(code);
+      const openBtn = document.getElementById('openInAppBtn');
+      if (openBtn) {
+        openBtn.href = `https://smc.tekromancy.com/import?payload=${encodeURIComponent(code)}`;
+      }
     }
 
     function renderRules() {
