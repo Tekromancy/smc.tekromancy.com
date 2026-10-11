@@ -41,6 +41,7 @@ import PrintableRosterExporter from '../components/PrintableRosterExporter.astro
           <button type="button" data-preset="night-sleep" class="preset-template-btn px-3 py-1.5 rounded-lg border text-xs font-medium bg-gray-900 border-gray-700 hover:border-purple-500 text-gray-200 transition">🌙 Deep Sleep (22:00-07:00)</button>
           <button type="button" data-preset="shift-ab" class="preset-template-btn px-3 py-1.5 rounded-lg border text-xs font-medium bg-gray-900 border-gray-700 hover:border-purple-500 text-gray-200 transition">🔄 Bi-Weekly Shift (Week A/B)</button>
           <button type="button" data-preset="solar-dusk" class="preset-template-btn px-3 py-1.5 rounded-lg border text-xs font-medium bg-gray-900 border-gray-700 hover:border-purple-500 text-gray-200 transition">🌅 Solar: Dusk to Dawn Mute</button>
+          <button type="button" data-preset="car-driving" class="preset-template-btn px-3 py-1.5 rounded-lg border text-xs font-medium bg-gray-900 border-gray-700 hover:border-purple-500 text-gray-200 transition">🚗 Driving: Car Audio Ring</button>
         </div>
       </div>
 
@@ -123,6 +124,27 @@ import PrintableRosterExporter from '../components/PrintableRosterExporter.astro
               <option value="SUNRISE_TO_SUNSET">Sunrise to Sunset (Daylight)</option>
               <option value="TWILIGHT_TO_SUNRISE">Twilight to Sunrise (Night Only)</option>
             </select>
+          </div>
+        </div>
+
+        <!-- Bluetooth Device Condition -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider mb-2" style="color: var(--color-text-secondary);">Required Bluetooth Device (Optional Trigger)</label>
+          <div class="flex gap-2 mb-2">
+            <input
+              type="text"
+              id="bluetooth-device-input"
+              placeholder="e.g. Car Audio, Sony WH-1000XM4, Bose QuietComfort"
+              class="flex-1 px-4 py-2.5 rounded-xl border text-sm font-medium focus:outline-none focus:border-purple-500 transition-colors"
+              style="background-color: var(--color-surface-elevated); border-color: var(--color-border); color: var(--color-text-primary);"
+            />
+          </div>
+          <div class="flex flex-wrap gap-2 text-[11px]">
+            <span class="text-gray-400 self-center text-xs">Quick suggestions:</span>
+            <button type="button" class="bt-suggest-btn px-2.5 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 hover:border-purple-400 transition" data-device="Car Audio">🚗 Car Audio</button>
+            <button type="button" class="bt-suggest-btn px-2.5 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 hover:border-purple-400 transition" data-device="Office Headset">🎧 Office Headset</button>
+            <button type="button" class="bt-suggest-btn px-2.5 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-300 hover:border-purple-400 transition" data-device="Home Speaker">🔊 Home Speaker</button>
+            <button type="button" class="bt-suggest-btn px-2.5 py-1 rounded-lg border border-gray-700 bg-gray-800 text-gray-400 hover:text-red-400 transition" data-device="">✕ Clear</button>
           </div>
         </div>
 
@@ -274,9 +296,20 @@ import PrintableRosterExporter from '../components/PrintableRosterExporter.astro
     const endTimeInput = document.getElementById('end-time-input') as HTMLInputElement | null;
     const rotationCycleSelect = document.getElementById('rotation-cycle-select') as HTMLSelectElement | null;
     const solarTriggerSelect = document.getElementById('solar-trigger-select') as HTMLSelectElement | null;
+    const bluetoothDeviceInput = document.getElementById('bluetooth-device-input') as HTMLInputElement | null;
     const addRuleBtn = document.getElementById('add-rule-btn');
     const clearRulesBtn = document.getElementById('clear-rules-btn');
     const rulesList = document.getElementById('rules-list');
+
+    // Bluetooth suggestions
+    document.querySelectorAll('.bt-suggest-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dev = btn.getAttribute('data-device') || '';
+        if (bluetoothDeviceInput) {
+          bluetoothDeviceInput.value = dev;
+        }
+      });
+    });
     const ruleCount = document.getElementById('rule-count');
     const setupCodeOutput = document.getElementById('setup-code-output') as HTMLInputElement | null;
     const copyCodeBtn = document.getElementById('copy-code-btn');
@@ -374,6 +407,9 @@ import PrintableRosterExporter from '../components/PrintableRosterExporter.astro
         const solarBadge = rule.solarTrigger && rule.solarTrigger !== 'NONE'
           ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">🌅 ${rule.solarTrigger}</span>`
           : '';
+        const btBadge = rule.connectedBluetoothDevice
+          ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">🎧 ${rule.connectedBluetoothDevice}</span>`
+          : '';
 
         item.innerHTML = `
           <div>
@@ -382,9 +418,11 @@ import PrintableRosterExporter from '../components/PrintableRosterExporter.astro
               <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">${rule.callMode}</span>
               ${cycleBadge}
               ${solarBadge}
+              ${btBadge}
             </div>
             <div class="text-xs text-gray-400 mt-0.5">
               ${rule.solarTrigger !== 'NONE' ? 'Aligned to Sun (NOAA Solar)' : `${formatMinutes(rule.startMinutes)} – ${formatMinutes(rule.endMinutes)}`} &bull; Days: ${rule.daysOfWeek}
+              ${rule.connectedBluetoothDevice ? ` &bull; Trigger: ${rule.connectedBluetoothDevice}` : ''}
             </div>
           </div>
           <button type="button" data-idx="${idx}" class="remove-btn text-xs text-red-400 hover:text-red-300 px-2 py-1">Remove</button>
@@ -409,6 +447,7 @@ import PrintableRosterExporter from '../components/PrintableRosterExporter.astro
       const endMin = timeToMinutes(endTimeInput?.value || '17:00');
       const rotation = rotationCycleSelect?.value || 'WEEKLY';
       const solar = solarTriggerSelect?.value || 'NONE';
+      const btDev = bluetoothDeviceInput?.value.trim() || null;
 
       rules.push({
         name: name,
@@ -419,6 +458,7 @@ import PrintableRosterExporter from '../components/PrintableRosterExporter.astro
         rotationCycle: rotation,
         solarTrigger: solar,
         solarOffsetMinutes: 0,
+        connectedBluetoothDevice: btDev,
         isActive: true
       });
 
@@ -517,6 +557,21 @@ import PrintableRosterExporter from '../components/PrintableRosterExporter.astro
               rotationCycle: 'WEEKLY',
               solarTrigger: 'DUSK_TO_DAWN',
               solarOffsetMinutes: 0,
+              isActive: true
+            }
+          ];
+        } else if (preset === 'car-driving') {
+          rules = [
+            {
+              name: 'Car Driving Bypass',
+              startMinutes: 0,
+              endMinutes: 1439,
+              daysOfWeek: 127,
+              callMode: 'RING_AND_VIBRATE',
+              rotationCycle: 'WEEKLY',
+              solarTrigger: 'NONE',
+              solarOffsetMinutes: 0,
+              connectedBluetoothDevice: 'Car Audio',
               isActive: true
             }
           ];
