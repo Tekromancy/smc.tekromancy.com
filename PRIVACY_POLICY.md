@@ -27,6 +27,8 @@ Silent Mode Control requests and utilizes only the minimum system capabilities r
 | **`android.permission.VIBRATE`** | Allows the app to trigger auxiliary vibration patterns for contacts configured with "Vibrate Only" or "Ring & Vibrate" modes. | Device hardware only. |
 | **`android.permission.POST_NOTIFICATIONS`** *(Optional, Android 13+)* | Permits optional non-intrusive system notifications regarding screened calls or service status. | Device notification tray only. |
 | **`android.permission.NFC`** *(Optional hardware capability)* | Enables writing and scanning user-initiated offline NFC tags to trigger focus profiles or bedtime snooze (`smc://...`). | Physical NFC tag only. No tag IDs or payloads are transmitted externally. |
+| **`android.permission.READ_CALENDAR`** *(Optional)* | Queries local on-device calendar event availability (e.g. "Busy") to automatically silence calls during meetings without syncing event details. | Ephemeral check via Android ContentProvider. Event titles and participants are never stored or logged. |
+| **`android.permission.BLUETOOTH_CONNECT`** *(Optional, Android 12+)* | Detects active connection to specific Bluetooth audio devices (e.g. Car Audio or Office Headset) for device-conditioned call screening rules. | Ephemeral device name matching only. No device identifiers are transmitted or stored remotely. |
 | **Hardware Accelerometer / Gravity Sensor** | Powers the optional Flip-to-Shhh desk meeting mute feature. Z-axis gravity vectors are evaluated in memory to detect face-down placement on a flat surface. | Ephemeral in-memory evaluation only. Sensor data is never stored, logged, or recorded. |
 | **Audio Accessory Detection & Synthesis (`AudioTrack`)** | Detects connected headphones or Bluetooth headsets to direct private chimes, DTMF telephone touch-tones, or ITU Morse tones for caller identification without audible loudspeaker disruption. | Generated locally in memory. Zero microphone or audio recording access. |
 | **Ambient Light & Proximity Sensors (`SensorManager`)** | Powers optional Sensory Adaptation to scale chime volume and haptic intensity based on whether the device is in a dark pocket/bag or quiet room without requesting microphone permissions. | Ephemeral in-memory reading at call arrival. Sensor readings are never stored, logged, or recorded. |
@@ -44,11 +46,14 @@ Silent Mode Control requests and utilizes only the minimum system capabilities r
 
 ### A. Local Contact & Group Schedules
 - When you define customized rules for phone numbers or groups (e.g., family, work, emergency), this information is stored locally in an encrypted Room SQLite database on your device's private application storage.
+- You can optionally assign expiration timestamps (`expiresAt`) to temporary contact rules (such as delivery drivers or temporary contractors); once expired, the override is automatically bypassed on-device and falls back to standard group or global policies.
+- Schedule setup codes (`SMC1:...`) are generated and decoded 100% client-side via standard offline Base64 URL serialization without any network requests.
 - This data is never synchronized with any remote server or cloud account.
 
-### B. Screened Call History
-- When an incoming call is screened, the application records a timestamp, incoming phone number, resolution rule, and the resulting action (e.g. Silenced, Vibrated, Allowed, Blocked) to your local on-device audit history.
-- This audit log is stored locally only to provide you with visibility into call screening decisions.
+### B. Screened Call History & Local Performance Metrics
+- When an incoming call is screened, the application records a timestamp, incoming phone number, resolution rule, on-device evaluation latency in milliseconds (`evaluationLatencyMs`), and the resulting action (e.g. Silenced, Vibrated, Allowed, Blocked) to your local on-device audit history.
+- This audit log is stored locally only to provide you with visibility into call screening decisions and verify real-time performance.
+- You can export your audit logs directly to a local CSV file of your choice via the Android Storage Access Framework (SAF) system picker without granting the app any storage permissions.
 
 ### C. Zero Third-Party Sharing & Zero Cloud Telemetry
 - **No Remote Servers:** We do not operate remote servers that collect, store, or process user data.
